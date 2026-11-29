@@ -208,6 +208,12 @@ export declare class EntityTableConfig<T extends BaseData<HasId>, P extends Page
     entitiesFetchFunction: EntitiesFetchFunction<L, P>;
     onEntityAction: EntityActionFunction<T>;
     handleRowClick: EntityRowClickFunction<L>;
+    /**
+     * Opens a row's editor or details (`?openId=<id>` on the list page, e.g.
+     * from the search). Unset: a row click does it (handleRowClick, else the
+     * details panel).
+     */
+    openEntity: ((entity: L) => void) | null;
     entityTitle: EntityStringFunction<T>;
     entityAdded: EntityVoidFunction<T>;
     entityUpdated: EntityVoidFunction<T>;

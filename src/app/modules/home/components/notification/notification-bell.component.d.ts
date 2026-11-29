@@ -10,12 +10,12 @@ export declare class NotificationBellComponent implements OnDestroy {
     private renderer;
     private viewContainerRef;
     private readonly detach;
-    private resume;
     count$: import("rxjs").Observable<string | number>;
+    private button;
+    private readonly openRequests;
     constructor(notificationCount: NotificationCountService, cd: ChangeDetectorRef, popoverService: TbPopoverService, renderer: Renderer2, viewContainerRef: ViewContainerRef);
     ngOnDestroy(): void;
     showNotification($event: Event, createVersionButton: MatButton | MatIconButton): void;
-    private resumeCount;
     static ɵfac: i0.ɵɵFactoryDeclaration<NotificationBellComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<NotificationBellComponent, "tb-notification-bell", never, {}, {}, never, never, false, never>;
 }

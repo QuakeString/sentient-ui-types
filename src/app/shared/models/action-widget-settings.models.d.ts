@@ -27,9 +27,14 @@ export interface AlarmStatusSettings {
 export interface TelemetryValueSettings {
     key: string;
     keys?: string[];
+    aliases?: {
+        [key: string]: string;
+    };
 }
 /** The keys a Get value reads: `keys` when set, else the single `key`. */
 export declare const telemetryValueKeys: (settings: TelemetryValueSettings) => string[];
+/** The name a key has in the converter's `data`: its alias, else the key. */
+export declare const telemetryValueName: (settings: TelemetryValueSettings, key: string) => string;
 export interface GetAttributeValueSettings extends TelemetryValueSettings {
     scope: AttributeScope | null;
 }
@@ -48,7 +53,26 @@ export interface DataToValueSettings {
 export interface ValueActionSettings {
     actionLabel?: string;
 }
-export interface GetValueSettings<V> extends ValueActionSettings {
+/** Short source names for the Sources list ("Source: Time series"). */
+export declare const getValueActionSourceTranslations: Map<GetValueAction, string>;
+/** One more place a Get value reads from (see GetValueSettings.additionalSources). */
+export interface GetValueSource {
+    action: GetValueAction;
+    executeRpc?: RpcSettings;
+    getAttribute?: GetAttributeValueSettings;
+    getTimeSeries?: TelemetryValueSettings;
+    getAlarmStatus?: AlarmStatusSettings;
+}
+/** Actions that can be read together with others (Sources 2..N, and source 1 when there are more). */
+export declare const getValueSourceActions: GetValueAction[];
+/** The name a key-less source has in `data`. */
+export declare const getValueSourceDataName: (action: GetValueAction) => string;
+/** The names a source puts in `data`, in order (keys by alias, or one fixed name). */
+export declare const getValueSourceNames: (source: GetValueSource) => {
+    key: string;
+    name: string;
+}[];
+export interface GetValueSettings<V> extends ValueActionSettings, GetValueSource {
     action: GetValueAction;
     defaultValue: V;
     executeRpc?: RpcSettings;
@@ -56,7 +80,10 @@ export interface GetValueSettings<V> extends ValueActionSettings {
     getTimeSeries: TelemetryValueSettings;
     getAlarmStatus: AlarmStatusSettings;
     dataToValue: DataToValueSettings;
+    additionalSources?: GetValueSource[];
 }
+/** Every source of a Get value: the top level first, then additionalSources. */
+export declare const getValueSources: (settings: GetValueSettings<any>) => GetValueSource[];
 export declare enum SetValueAction {
     DO_NOTHING = "DO_NOTHING",
     EXECUTE_RPC = "EXECUTE_RPC",

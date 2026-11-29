@@ -1,10 +1,11 @@
 import { DestroyRef, EventEmitter, OnInit } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
 import { TbPopoverComponent } from '@shared/components/popover.component';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { UntypedFormArray, UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { DataToValueType, GetValueAction, GetValueSettings } from '@shared/models/action-widget-settings.models';
+import { MatDialog } from '@angular/material/dialog';
 import { ValueType } from '@shared/models/constants';
 import { TranslateService } from '@ngx-translate/core';
 import { TargetDevice, widgetType } from '@shared/models/widget.models';
@@ -21,6 +22,7 @@ export declare class GetValueActionSettingsPanelComponent extends PageComponent 
     private widgetService;
     protected store: Store<AppState>;
     private destroyRef;
+    private dialog;
     private translate;
     getValueSettings: GetValueSettings<any>;
     panelTitle: string;
@@ -33,6 +35,9 @@ export declare class GetValueActionSettingsPanelComponent extends PageComponent 
     widgetType: widgetType;
     popover: TbPopoverComponent<GetValueActionSettingsPanelComponent>;
     getValueSettingsApplied: EventEmitter<GetValueSettings<any>>;
+    /** Which source card is open (-1: none). */
+    expandedIndex: number;
+    readonly sourceActions: GetValueAction[];
     getValueAction: typeof GetValueAction;
     getValueActions: GetValueAction[];
     getValueActionTranslationsMap: Map<GetValueAction, string>;
@@ -46,7 +51,7 @@ export declare class GetValueActionSettingsPanelComponent extends PageComponent 
     entityType: typeof EntityType;
     alarmSeverities: AlarmSeverity[];
     alarmSeverityTranslationMap: Map<AlarmSeverity, string>;
-    constructor(fb: UntypedFormBuilder, widgetService: WidgetService, store: Store<AppState>, destroyRef: DestroyRef, translate: TranslateService);
+    constructor(fb: UntypedFormBuilder, widgetService: WidgetService, store: Store<AppState>, destroyRef: DestroyRef, dialog: MatDialog, translate: TranslateService);
     /** What the AI script assist is told about this converter. */
     readonly scriptAssistContext: () => {
         [label: string]: string;
@@ -64,6 +69,37 @@ export declare class GetValueActionSettingsPanelComponent extends PageComponent 
     /** The keys picked for the current action (time series or attribute). */
     get selectedKeys(): string[];
     get multipleKeys(): boolean;
+    get additionalSources(): UntypedFormArray;
+    /** Source 1 is the top level of the form; sources 2..N are additionalSources. */
+    get sourceGroups(): UntypedFormGroup[];
+    get sourceCount(): number;
+    /** More sources can be added while source 1 reads something they can be combined with. */
+    get canAddSource(): boolean;
+    /** The actions a source card offers: all of them for a lone source 1, else the combinable ones. */
+    actionsFor(index: number): GetValueAction[];
+    addSource(): void;
+    /** Marks the form changed through a child, so a child's markAsPristine can't undo it. */
+    private markChanged;
+    removeSource(index: number): void;
+    /** "Source: …" text of a card header. */
+    sourceTitle(group: UntypedFormGroup): string;
+    /** "Keys: …" text of a card header (key → alias). */
+    sourceKeysText(group: UntypedFormGroup): string;
+    /** Whether a card's source reads keys (time series or attributes). */
+    isKeyed(group: UntypedFormGroup): boolean;
+    /** The keys of a source that clash with an earlier source's names. */
+    clashKeys(index: number): string[];
+    /** The names `data` will hold, in source order, each once. */
+    get dataNames(): {
+        name: string;
+        clash: boolean;
+    }[];
+    editAlias(index: number, key: string): void;
+    private sourceGroup;
+    /** The names a card's source puts in `data` (with its current form values). */
+    private namesOf;
+    private clashes;
+    private clashValidator;
     getParseValueFunctionHelpId(): string;
     private updateValidators;
     private updateDataCompletions;

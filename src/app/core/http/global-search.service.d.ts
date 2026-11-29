@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import * as i0 from "@angular/core";
 /** The entity types the global search ("Go to…") can return. */
-export type GlobalSearchEntityType = 'DEVICE' | 'ASSET' | 'DASHBOARD' | 'ENTITY_VIEW' | 'CUSTOMER' | 'USER' | 'RULE_CHAIN' | 'TENANT' | 'TENANT_PROFILE';
+export type GlobalSearchEntityType = 'DEVICE' | 'ASSET' | 'DASHBOARD' | 'ENTITY_VIEW' | 'CUSTOMER' | 'USER' | 'RULE_CHAIN' | 'TENANT' | 'TENANT_PROFILE' | 'CALCULATED_FIELD' | 'ALARM_RULE' | 'DEVICE_PROFILE' | 'ASSET_PROFILE' | 'KEY' | 'ALARM' | 'NOTIFICATION' | 'NOTIFICATION_TEMPLATE' | 'NOTIFICATION_RULE' | 'NOTIFICATION_TARGET' | 'REPORT_TEMPLATE' | 'REPORT' | 'SCHEDULER_EVENT' | 'RECIPE' | 'EDGE' | 'OTA_PACKAGE' | 'INTEGRATION' | 'CONVERTER' | 'WIDGETS_BUNDLE' | 'WIDGET_TYPE' | 'SCADA_SYMBOL' | 'TB_RESOURCE' | 'AI_SKILL' | 'GATEWAY_CONNECTOR';
 export interface GlobalSearchItem {
     id: string;
     entityType: GlobalSearchEntityType;
@@ -15,6 +15,16 @@ export interface GlobalSearchItem {
     lastActivityTime?: number | null;
     /** Dashboards: DASHBOARD (or missing) or SPLIT_VIEW. */
     dashboardType?: string | null;
+    /** Where the item lives: a calculated field's device, an alarm's originator, a key's device profile … */
+    ownerType?: string;
+    ownerId?: string;
+    ownerName?: string;
+    /** Why it matched when not by its name ("output key", "in description" …). */
+    reason?: string;
+    /** Alarm ACTIVE/CLEARED, notification status, ENABLED/DISABLED, resource system/tenant. */
+    state?: string;
+    /** Resources and SCADA symbols: the resource key. */
+    resourceKey?: string;
 }
 export interface GlobalSearchGroup {
     entityType: GlobalSearchEntityType;

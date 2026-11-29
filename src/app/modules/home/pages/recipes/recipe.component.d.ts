@@ -186,6 +186,12 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
     canCreateNewKey(group: UntypedFormGroup): boolean;
     hideDelete(): boolean;
     updateFormState(): void;
+    /** Enabled flag shown by the view-mode switch. */
+    readonly quickEnabled: import("@angular/core").WritableSignal<boolean>;
+    canQuickToggleEnabled(): boolean;
+    private recipeIdOf;
+    /** View mode: the Enabled switch saves the flag straight away. */
+    onEnabledChange(enabled: boolean): void;
     buildForm(entity: Recipe): UntypedFormGroup;
     updateForm(entity: Recipe): void;
     prepareFormValue(formValue: any): any;
@@ -251,6 +257,8 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
      *  installed now, and a subscription so type changes re-install them
      *  (and clear the type-tied numeric/default fields, since values from
      *  the old type are usually meaningless under the new type). */
+    /** Re-checks every element name for duplicates (after a rename, add or remove). */
+    private revalidateNames;
     private wireElementGroup;
     private coerceValue;
     static ɵfac: i0.ɵɵFactoryDeclaration<RecipeComponent, never>;

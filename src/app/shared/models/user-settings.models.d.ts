@@ -3,6 +3,8 @@ export interface UserSettings {
     openedMenuSections?: string[];
     /** Left menu shown as an icon-only rail (desktop). Absent = expanded. */
     menuCollapsed?: boolean;
+    /** Pop-up notifications on the desktop (NotificationToastsComponent). Absent = on. */
+    notificationToasts?: boolean;
     notDisplayConnectivityAfterAddDevice?: boolean;
     notDisplayInstructionsAfterAddEdge?: boolean;
     notDisplayConfigurationAfterAddMobileBundle?: boolean;

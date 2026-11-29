@@ -52,6 +52,11 @@ export declare class JsFuncComponent implements OnInit, OnChanges, OnDestroy, Co
     disableUndefinedCheck: boolean;
     helpId: string;
     scriptLanguage: ScriptLanguage;
+    /**
+     * The editor's language pill. TBEL settings run on the Rhai engine on this
+     * server (rule-node scripts and calculated fields), so they say Rhai.
+     */
+    get scriptLanguageLabel(): string;
     /** What the dialog around the editor knows, for script assist: label → value. */
     assistContext: ScriptAssistContext;
     hideBrackets: boolean;

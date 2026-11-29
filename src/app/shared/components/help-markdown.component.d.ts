@@ -14,6 +14,8 @@ export declare class HelpMarkdownComponent implements OnDestroy, OnInit, OnChang
     };
     markdownReady: EventEmitter<void>;
     markdownText: BehaviorSubject<string>;
+    /** The help's first heading, shown in the fixed header instead of the text. */
+    title: string;
     markdownText$: Observable<string>;
     private loadHelpPending;
     constructor(help: HelpService);
@@ -22,6 +24,12 @@ export declare class HelpMarkdownComponent implements OnDestroy, OnInit, OnChang
     ngOnChanges(changes: SimpleChanges): void;
     private loadHelpWhenVisible;
     private loadHelp;
+    /**
+     * Takes a leading heading (and the divider and line break right after it)
+     * out of the text: it is shown in the header row, on the line of the
+     * popover's buttons, and stays there while the text scrolls.
+     */
+    private takeTitle;
     onMarkdownReady(): void;
     markdownClick($event: MouseEvent): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<HelpMarkdownComponent, never>;

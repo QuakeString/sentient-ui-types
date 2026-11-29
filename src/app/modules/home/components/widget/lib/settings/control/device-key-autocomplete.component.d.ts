@@ -1,4 +1,4 @@
-import { DestroyRef, ElementRef, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { DestroyRef, ElementRef, OnChanges, OnInit, SimpleChanges, EventEmitter } from '@angular/core';
 import { ControlValueAccessor, UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
@@ -28,6 +28,14 @@ export declare class DeviceKeyAutocompleteComponent extends PageComponent implem
     required: boolean;
     inlineField: boolean;
     multiple: boolean;
+    withAlias: boolean;
+    aliases: {
+        [key: string]: string;
+    };
+    errorKeys: string[];
+    chipsAppearance: 'fill' | 'outline';
+    chipsLabel: string;
+    aliasEdit: EventEmitter<string>;
     readonly separatorKeysCodes: number[];
     dataKeyType: typeof DataKeyType;
     private modelValue;
@@ -63,6 +71,8 @@ export declare class DeviceKeyAutocompleteComponent extends PageComponent implem
     /** A malformed ${...} in the single key field. */
     private paramTokenValidator;
     get singleKeyBadToken(): string | null;
+    /** Esc while renaming a chip: drop what was typed and keep the key. */
+    cancelChipEdit(chip: any, key: string): void;
     /** Double-click a chip to rename its key; an empty name removes it. */
     editKey(key: string, event: MatChipEditedEvent): void;
     removeKey(key: string): void;
@@ -76,5 +86,5 @@ export declare class DeviceKeyAutocompleteComponent extends PageComponent implem
     private fetchEntityKeys;
     private createKeyFilter;
     static ɵfac: i0.ɵɵFactoryDeclaration<DeviceKeyAutocompleteComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<DeviceKeyAutocompleteComponent, "tb-device-key-autocomplete", never, { "disabled": { "alias": "disabled"; "required": false; }; "aliasController": { "alias": "aliasController"; "required": false; }; "targetDevice": { "alias": "targetDevice"; "required": false; }; "keyType": { "alias": "keyType"; "required": false; }; "attributeScope": { "alias": "attributeScope"; "required": false; }; "attributeLabel": { "alias": "attributeLabel"; "required": false; }; "timeseriesLabel": { "alias": "timeseriesLabel"; "required": false; }; "requiredText": { "alias": "requiredText"; "required": false; }; "required": { "alias": "required"; "required": false; }; "inlineField": { "alias": "inlineField"; "required": false; }; "multiple": { "alias": "multiple"; "required": false; }; }, {}, never, never, false, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<DeviceKeyAutocompleteComponent, "tb-device-key-autocomplete", never, { "disabled": { "alias": "disabled"; "required": false; }; "aliasController": { "alias": "aliasController"; "required": false; }; "targetDevice": { "alias": "targetDevice"; "required": false; }; "keyType": { "alias": "keyType"; "required": false; }; "attributeScope": { "alias": "attributeScope"; "required": false; }; "attributeLabel": { "alias": "attributeLabel"; "required": false; }; "timeseriesLabel": { "alias": "timeseriesLabel"; "required": false; }; "requiredText": { "alias": "requiredText"; "required": false; }; "required": { "alias": "required"; "required": false; }; "inlineField": { "alias": "inlineField"; "required": false; }; "multiple": { "alias": "multiple"; "required": false; }; "withAlias": { "alias": "withAlias"; "required": false; }; "aliases": { "alias": "aliases"; "required": false; }; "errorKeys": { "alias": "errorKeys"; "required": false; }; "chipsAppearance": { "alias": "chipsAppearance"; "required": false; }; "chipsLabel": { "alias": "chipsLabel"; "required": false; }; }, { "aliasEdit": "aliasEdit"; }, never, never, false, never>;
 }

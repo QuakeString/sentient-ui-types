@@ -73,7 +73,30 @@ export declare abstract class ValueGetter<V> extends ValueAction {
     protected constructor(ctx: WidgetContext, settings: GetValueSettings<V>, valueType: ValueType, valueObserver: Partial<Observer<V>>, simulated: boolean);
     getValue(): Observable<V>;
     destroy(): void;
+    /** The data this getter reads, before conversion (live: one emission per change). */
+    rawData$(): Observable<any>;
     protected abstract doGetValue(): Observable<any>;
+}
+/**
+ * A Get value that reads several sources at once (time series, attributes,
+ * alarm status, dashboard state). Each source is read live as on its own; the
+ * converter gets one `data` object with every key by name (or alias) and runs
+ * again whenever any source changes. Until every key has a value, the widget
+ * shows the setting's default value.
+ */
+export declare class MultiSourceValueGetter<V> extends ValueGetter<V> {
+    protected ctx: WidgetContext;
+    protected settings: GetValueSettings<V>;
+    protected valueType: ValueType;
+    protected valueObserver: Partial<Observer<V>>;
+    protected simulated: boolean;
+    private readonly sources;
+    private readonly getters;
+    constructor(ctx: WidgetContext, settings: GetValueSettings<V>, valueType: ValueType, valueObserver: Partial<Observer<V>>, simulated: boolean);
+    protected doGetValue(): Observable<any>;
+    /** A source's raw data as {name: value} (name = alias, key, or alarm / state). */
+    private named;
+    destroy(): void;
 }
 export declare class ValueToDataConverter<V> {
     private http;

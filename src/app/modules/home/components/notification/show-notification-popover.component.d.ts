@@ -7,22 +7,26 @@ import { Notification, NotificationRequest } from '@shared/models/notification.m
 import { NotificationWebsocketService } from '@core/ws/notification-websocket.service';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Router } from '@angular/router';
+import { NotificationCountService } from './notification-count.service';
 import * as i0 from "@angular/core";
 export declare class ShowNotificationPopoverComponent extends PageComponent implements OnDestroy {
     protected store: Store<AppState>;
     private notificationWsService;
     private zone;
     private cd;
+    private notificationCount;
     private router;
     onClose: () => void;
     counter: BehaviorSubject<number>;
     popoverComponent: TbPopoverComponent;
-    private notificationSubscriber;
-    notifications$: Observable<Notification[]>;
-    constructor(store: Store<AppState>, notificationWsService: NotificationWebsocketService, zone: NgZone, cd: ChangeDetectorRef, router: Router);
+    notifications$: Observable<Notification[] | null>;
+    /** Desktop pop-up notifications on (user settings; absent = on). */
+    popupsEnabled: import("@angular/core").Signal<boolean>;
+    constructor(store: Store<AppState>, notificationWsService: NotificationWebsocketService, zone: NgZone, cd: ChangeDetectorRef, notificationCount: NotificationCountService, router: Router);
     ngOnDestroy(): void;
     markAsRead(id: string): void;
     markAsAllRead($event: Event): void;
+    togglePopups($event: Event): void;
     viewAll($event: Event): void;
     trackById(index: number, item: NotificationRequest): string;
     static ɵfac: i0.ɵɵFactoryDeclaration<ShowNotificationPopoverComponent, never>;

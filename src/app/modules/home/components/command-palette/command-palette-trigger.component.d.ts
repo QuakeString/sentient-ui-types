@@ -71,8 +71,9 @@ export declare class CommandPaletteTriggerComponent implements OnInit, OnDestroy
     private layout;
     /**
      * Icon mode: the field takes the bar's space left of the icon (whose content
-     * is hidden meanwhile), as wide as the field at rest and centred in that space. With
-     * too little room there (a phone), it spans the bar less its gutters.
+     * is hidden meanwhile), as wide as the field at rest and centred on the bar;
+     * where that does not fit, centred in that space. With too little room there
+     * (a phone), it spans the bar less its gutters.
      */
     private floatingRect;
     /** Left edge of the first visible control right of the icon (else the icon's end). */

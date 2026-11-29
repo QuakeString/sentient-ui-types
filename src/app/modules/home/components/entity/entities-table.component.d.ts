@@ -89,6 +89,12 @@ export declare class EntitiesTableComponent extends PageComponent implements IEn
     exportEntities($event: Event, entities: Array<BaseData<HasId>>): void;
     updateData(closeDetails?: boolean, reloadEntity?: boolean, silent?: boolean): void;
     private dataLoaded;
+    /**
+     * `?openId=<id>`: open that row (its editor or details) once it has loaded,
+     * then drop the parameter so a reload does not open it again. The search
+     * links here with the row's name as textSearch, so it is on the first page.
+     */
+    private openWhenLoaded;
     onRowClick($event: Event, entity: any): void;
     onDetailsDrawerClosed(): void;
     toggleEntityDetails($event: Event, entity: any): void;

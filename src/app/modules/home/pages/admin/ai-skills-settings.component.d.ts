@@ -1,3 +1,4 @@
+import { ActivatedRoute, Router } from '@angular/router';
 import { OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { FormBuilder } from '@angular/forms';
@@ -16,6 +17,8 @@ export declare class AiSkillsSettingsComponent implements OnInit {
     private translate;
     private document;
     private aiAssistantService;
+    private route;
+    private router;
     readonly builtin: import("@angular/core").WritableSignal<AiBuiltinSkill[]>;
     readonly skills: import("@angular/core").WritableSignal<AiTenantSkill[]>;
     readonly loaded: import("@angular/core").WritableSignal<boolean>;
@@ -40,8 +43,15 @@ export declare class AiSkillsSettingsComponent implements OnInit {
         customerUsers: import("@angular/forms").FormControl<boolean>;
         enabled: import("@angular/forms").FormControl<boolean>;
     }>;
-    constructor(fb: FormBuilder, translate: TranslateService, document: Document, aiAssistantService: AiAssistantService);
+    constructor(fb: FormBuilder, translate: TranslateService, document: Document, aiAssistantService: AiAssistantService, route: ActivatedRoute, router: Router);
+    /** The skill named by `?skill=` (from the search): scrolled to and marked. */
+    readonly found: import("@angular/core").WritableSignal<string>;
     ngOnInit(): void;
+    /**
+     * `?skill=<name>`: the tenant's own skill opens in the editor; a built-in
+     * one (read-only) is scrolled into view and marked.
+     */
+    private showSkillFromQuery;
     builtinTitle(name: string): string | null;
     add(): void;
     extend(skill: AiBuiltinSkill): void;

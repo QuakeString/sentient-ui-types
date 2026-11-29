@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogService } from '@core/services/dialog.service';
 import { PermissionService } from '@core/services/permission.service';
@@ -14,8 +15,9 @@ export declare class RecipesTableConfigResolver {
     private dialog;
     private dialogService;
     private permissionService;
+    private router;
     private readonly config;
-    constructor(translate: TranslateService, datePipe: DatePipe, recipeService: RecipeService, dialog: MatDialog, dialogService: DialogService, permissionService: PermissionService);
+    constructor(translate: TranslateService, datePipe: DatePipe, recipeService: RecipeService, dialog: MatDialog, dialogService: DialogService, permissionService: PermissionService, router: Router);
     resolve(): EntityTableConfig<Recipe>;
     /** Greys out cells of disabled recipes — mirrors the scheduler-events
      *  table's visual treatment so users can scan the table and tell at a
