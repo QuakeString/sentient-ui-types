@@ -124,6 +124,7 @@ export declare class SchedulerEventComponent extends EntityComponent<SchedulerEv
     showDaysOfWeek(): boolean;
     displayTemplateFn: (template: ReportTemplate) => string;
     onTemplateSelected(event: MatAutocompleteSelectedEvent): void;
+    onOwnerSelected(): void;
     onTemplateFocus(): void;
     clearTemplateSelection(event: Event): void;
     hideDelete(): boolean;
