@@ -8,6 +8,8 @@ import { EntityId } from '@shared/models/id/entity-id';
 import { HttpClient } from '@angular/common/http';
 import { StateObject } from '@core/api/widget-api.models';
 import { PlannedWrite } from '@shared/models/critical-parameter.models';
+import { WriteTarget } from '@home/components/widget/widget-write-gate';
+import { EntityKeyType } from '@shared/models/query/query.models';
 import * as i0 from "@angular/core";
 export declare abstract class BasicActionWidgetComponent implements OnInit, OnDestroy, AfterViewInit {
     protected cd: ChangeDetectorRef;
@@ -119,6 +121,11 @@ export declare abstract class ValueSetter<V> extends ValueAction {
      * parameters of what this click writes. Refused: errors with WriteCancelledError.
      */
     protected guardedSet(value: V, write: () => Observable<any>): Observable<any>;
+    /**
+     * The entity this click writes to, for the prompt: undefined for the
+     * widget's own entity (or when the writes go to several).
+     */
+    writeTarget(): Observable<WriteTarget | undefined>;
     /** The write itself, with the raw error (a multi-action write words its own message). */
     setValueUnwrapped(value: V): Observable<any>;
     convertValue(value: V): Observable<any>;
@@ -153,9 +160,11 @@ export declare abstract class TelemetryValueGetter<V, S extends TelemetryValueSe
     protected valueObserver: Partial<Observer<V>>;
     protected simulated: boolean;
     protected targetEntityId: EntityId;
-    private telemetrySubscriber;
+    private telemetrySubscribers;
     protected constructor(ctx: WidgetContext, settings: GetValueSettings<V>, valueType: ValueType, valueObserver: Partial<Observer<V>>, simulated: boolean);
     protected doGetValue(): Observable<V>;
+    /** TIME_SERIES or ATTRIBUTE: the kind of key, to find the entity that has it. */
+    protected keyType(): EntityKeyType;
     private subscribeForTelemetryValue;
     protected scope(): TelemetryType;
     protected abstract getTelemetryValueSettings(): S;
@@ -179,6 +188,7 @@ export declare class TimeSeriesValueGetter<V> extends TelemetryValueGetter<V, Te
     protected simulated: boolean;
     constructor(ctx: WidgetContext, settings: GetValueSettings<V>, valueType: ValueType, valueObserver: Partial<Observer<V>>, simulated: boolean);
     protected getTelemetryValueSettings(): TelemetryValueSettings;
+    protected keyType(): EntityKeyType;
 }
 export declare class AlarmStatusValueGetter<V> extends ValueGetter<V> {
     protected ctx: WidgetContext;
@@ -246,6 +256,7 @@ export declare class MultiActionValueSetter<V> extends ValueSetter<V> {
     setValueUnwrapped(value: V): Observable<any>;
     protected doSetValue(_data: any): Observable<any>;
     plannedWrites(value: V): Observable<PlannedWrite[]>;
+    writeTarget(): Observable<WriteTarget | undefined>;
     private groups;
     private batchKey;
     private runGroup;
@@ -269,13 +280,18 @@ export declare abstract class TelemetryValueSetter<V> extends ValueSetter<V> {
     protected doSetValue(data: any): Observable<V>;
     /**
      * One save for several setters of the same kind (and scope): each converts
-     * the value, then all keys go to the entity together.
+     * the value, then all keys of one entity go to it together (with an alias
+     * of several entities the keys may belong to different ones).
      */
     saveBatch(setters: TelemetryValueSetter<V>[], value: V): Observable<any>;
+    writeTarget(): Observable<WriteTarget | undefined>;
+    /** The entity this key is written to (see resolveKeyTargets). */
+    resolveTarget(): Observable<EntityId>;
     private checkTarget;
-    protected doSetTelemetryValue(data: any): Observable<any>;
+    private validated;
     abstract telemetryKey(): string;
-    protected abstract saveEntries(entries: Array<AttributeData>): Observable<any>;
+    protected keyType(): EntityKeyType;
+    protected abstract saveEntries(entityId: EntityId, entries: Array<AttributeData>): Observable<any>;
     protected scope(): TelemetryType;
 }
 export declare class AttributeValueSetter<V> extends TelemetryValueSetter<V> {
@@ -286,7 +302,7 @@ export declare class AttributeValueSetter<V> extends TelemetryValueSetter<V> {
     constructor(ctx: WidgetContext, settings: SetValueSettings, simulated: boolean);
     telemetryKey(): string;
     plannedWrites(value: V): Observable<PlannedWrite[]>;
-    protected saveEntries(attributes: Array<AttributeData>): Observable<any>;
+    protected saveEntries(entityId: EntityId, attributes: Array<AttributeData>): Observable<any>;
     protected scope(): TelemetryType;
 }
 export declare class TimeSeriesValueSetter<V> extends TelemetryValueSetter<V> {
@@ -297,5 +313,6 @@ export declare class TimeSeriesValueSetter<V> extends TelemetryValueSetter<V> {
     constructor(ctx: WidgetContext, settings: SetValueSettings, simulated: boolean);
     telemetryKey(): string;
     plannedWrites(value: V): Observable<PlannedWrite[]>;
-    protected saveEntries(timeSeries: Array<AttributeData>): Observable<any>;
+    protected keyType(): EntityKeyType;
+    protected saveEntries(entityId: EntityId, timeSeries: Array<AttributeData>): Observable<any>;
 }

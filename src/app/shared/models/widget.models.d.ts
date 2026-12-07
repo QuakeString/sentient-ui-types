@@ -222,6 +222,8 @@ export interface Datasource {
     aliasName?: string;
     dataKeys?: Array<DataKey>;
     latestDataKeys?: Array<DataKey>;
+    /** Split off the datasource before it, for keys another entity of the alias has (AliasController). */
+    keyRun?: boolean;
     entityType?: EntityType;
     entityId?: string;
     entityName?: string;

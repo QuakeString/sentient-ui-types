@@ -256,7 +256,11 @@ export declare class ScadaSymbolObject {
     private init;
     private bindShape;
     private initBehaviors;
+    /** Behaviour actions still running (a click's actions, Wait included). */
+    private readonly runningActions;
     private onLoadingState;
+    /** The progress bar stays while any of the symbol's actions still runs. */
+    private actionDone;
     private onError;
     private onMessage;
     /** Bind a tag action to its DOM event(s). 'click' binds as-is;

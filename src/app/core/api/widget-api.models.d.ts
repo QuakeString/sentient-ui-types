@@ -11,7 +11,7 @@ import { RafService } from '@core/services/raf.service';
 import { EntityAliases } from '@shared/models/alias.models';
 import { EntityInfo } from '@app/shared/models/entity.models';
 import { IDashboardComponent } from '@home/models/dashboard-component.models';
-import { AlarmData, AlarmDataPageLink, EntityData, EntityDataPageLink, EntityFilter, Filter, FilterInfo, Filters, KeyFilter } from '@shared/models/query/query.models';
+import { AlarmData, AlarmDataPageLink, EntityData, EntityDataPageLink, EntityFilter, EntityKeyType, Filter, FilterInfo, Filters, KeyFilter } from '@shared/models/query/query.models';
 import { EntityDataService } from '@core/api/entity-data.service';
 import { PageData } from '@shared/models/page/page-data';
 import { TranslateService } from '@ngx-translate/core';
@@ -85,6 +85,9 @@ export interface IAliasController {
     getInstantAliasInfo(aliasId: string): AliasInfo;
     resolveSingleEntityInfo(aliasId: string): Observable<EntityInfo>;
     resolveSingleEntityInfoForDeviceId(deviceId: string): Observable<EntityInfo>;
+    resolveKeyEntities(aliasId: string, keyType: EntityKeyType, keys: Array<string>): Observable<{
+        [key: string]: EntityInfo;
+    }>;
     resolveSingleEntityInfoForTargetDevice(targetDevice: TargetDevice): Observable<EntityInfo>;
     resolveDatasources(datasources: Array<Datasource>, singleEntity?: boolean, pageSize?: number): Observable<Array<Datasource>>;
     resolveAlarmSource(alarmSource: Datasource): Observable<Datasource>;
