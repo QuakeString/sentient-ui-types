@@ -178,8 +178,8 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
      *  address field is focused. Lazy + cached per device to avoid a roundtrip
      *  on every keystroke. */
     onAddressFocus(group: UntypedFormGroup): void;
-    /** Filter the cached key list by what's currently typed in the row's
-     *  target_address field. Case-insensitive substring match. */
+    /** The cached keys matching what's typed in the row's target_address
+     *  field, best matches first (filterByKeyName). */
     filterAddressKeys(group: UntypedFormGroup): string[];
     /** True when the typed text is non-empty and doesn't match any existing
      *  key — surfaces the "Create '<name>'" option in the autocomplete. */
@@ -225,6 +225,8 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
     /** Whole numbers for an element's preview, else up to 4 decimals. */
     formatPreview(n: number | undefined): string;
     get elementsArray(): ReturnType<typeof this.fb.array>;
+    /** Elements added since the recipe was loaded (their type is not locked). */
+    private readonly addedElements;
     addElement(): void;
     /** Drag-and-drop reorder: move the control itself (its state and
      *  validity go with it), so the saved order follows the list. */

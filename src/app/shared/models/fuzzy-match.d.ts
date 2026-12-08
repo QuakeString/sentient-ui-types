@@ -12,3 +12,21 @@ export declare const searchWords: (text: string) => string[];
 export declare const wordMatches: (query: string, word: string) => boolean;
 /** Whether every typed word matches some word of the text. */
 export declare const textMatches: (queryWords: string[], textWords: string[]) => boolean;
+export interface KeyMatch {
+    /** Lower is better: 0 the same name, 1 the name starts with what was
+     *  typed, 2 a word of the name starts with it (after _ - . / : or a space,
+     *  or at a camelCase hump), 3 the name contains it, 4 the name has its
+     *  letters in order with gaps (3+ letters typed, e.g. "bqtz" finds
+     *  bhutan_qtz_1). */
+    rank: number;
+    /** Where the typed letters are in the name, for bold. */
+    positions: number[];
+}
+/** How a key name matches what was typed (case ignored), or null. */
+export declare const matchKeyName: (query: string, name: string) => KeyMatch | null;
+/**
+ * The items whose key name matches what was typed, best first (see
+ * KeyMatch.rank); equally good matches go shorter name first, then A to Z.
+ * With nothing typed the list is returned as it is.
+ */
+export declare const filterByKeyName: <T>(items: T[], query: string, nameOf?: (item: T) => string) => T[];

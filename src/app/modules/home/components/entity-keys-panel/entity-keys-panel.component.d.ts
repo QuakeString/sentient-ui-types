@@ -32,6 +32,11 @@ export declare class EntityKeysPanelComponent implements OnInit, OnChanges, OnDe
     hideDelete: boolean;
     /** Show a drag handle left of each row; a drop emits `reordered`. */
     reorderable: boolean;
+    /** Height the list may grow to before it scrolls (default 500px). A
+     *  drawer passes what is left of the window, so a long list fills it. */
+    listMaxHeight: string | null;
+    /** Shown at the right of the title row (e.g. an Add button). */
+    headerActionTpl: TemplateRef<unknown> | null;
     /** Row header template — left side of the collapsed expansion panel. */
     rowHeaderTpl: TemplateRef<{
         $implicit: FormGroup;
@@ -77,5 +82,5 @@ export declare class EntityKeysPanelComponent implements OnInit, OnChanges, OnDe
     scrollToTop(): void;
     onDeleteClicked(index: number): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<EntityKeysPanelComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<EntityKeysPanelComponent, "tb-entity-keys-panel", never, { "keysFormArray": { "alias": "keysFormArray"; "required": true; }; "title": { "alias": "title"; "required": false; }; "deleteTooltip": { "alias": "deleteTooltip"; "required": false; }; "emptyText": { "alias": "emptyText"; "required": false; }; "hideDelete": { "alias": "hideDelete"; "required": false; }; "reorderable": { "alias": "reorderable"; "required": false; }; "rowHeaderTpl": { "alias": "rowHeaderTpl"; "required": false; }; "rowBodyTpl": { "alias": "rowBodyTpl"; "required": false; }; }, { "deleteRequested": "deleteRequested"; "reordered": "reordered"; }, never, never, false, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<EntityKeysPanelComponent, "tb-entity-keys-panel", never, { "keysFormArray": { "alias": "keysFormArray"; "required": true; }; "title": { "alias": "title"; "required": false; }; "deleteTooltip": { "alias": "deleteTooltip"; "required": false; }; "emptyText": { "alias": "emptyText"; "required": false; }; "hideDelete": { "alias": "hideDelete"; "required": false; }; "reorderable": { "alias": "reorderable"; "required": false; }; "listMaxHeight": { "alias": "listMaxHeight"; "required": false; }; "headerActionTpl": { "alias": "headerActionTpl"; "required": false; }; "rowHeaderTpl": { "alias": "rowHeaderTpl"; "required": false; }; "rowBodyTpl": { "alias": "rowBodyTpl"; "required": false; }; }, { "deleteRequested": "deleteRequested"; "reordered": "reordered"; }, never, never, false, never>;
 }

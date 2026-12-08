@@ -44,6 +44,10 @@ export declare class AuditLogDetailsDialogComponent extends DialogComponent<Audi
     changesTotal: number | null;
     oldValuesUnknown: boolean;
     source: AuditSourceInfo | null;
+    /** The reason typed at the protection prompt (confirmed or critical write). */
+    reason: string | null;
+    /** What confirmed it: a named password, own password, a confirmation. */
+    confirmedBy: string | null;
     rpcRows: {
         label: string;
         value: string;

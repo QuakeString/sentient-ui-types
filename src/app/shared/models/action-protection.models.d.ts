@@ -59,4 +59,6 @@ export interface ActionProtectionVerifyResult {
     error?: 'WRONG' | 'BLOCKED' | 'UNKNOWN_PASSWORD' | 'REASON_REQUIRED';
     attemptsLeft?: number;
     blockedUntil?: number;
+    /** When ok: signed note (reason, what confirmed it) the action's writes send back. */
+    note?: string;
 }

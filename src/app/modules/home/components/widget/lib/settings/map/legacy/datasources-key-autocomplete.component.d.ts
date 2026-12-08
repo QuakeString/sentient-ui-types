@@ -36,7 +36,6 @@ export declare class DatasourcesKeyAutocompleteComponent extends PageComponent i
     onFocus(): void;
     private updateModel;
     private fetchKeys;
-    private createKeyFilter;
     private allKeys;
     static ɵfac: i0.ɵɵFactoryDeclaration<DatasourcesKeyAutocompleteComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<DatasourcesKeyAutocompleteComponent, "tb-datasources-key-autocomplete", never, { "disabled": { "alias": "disabled"; "required": false; }; "datasources": { "alias": "datasources"; "required": false; }; "label": { "alias": "label"; "required": false; }; "required": { "alias": "required"; "required": false; }; }, {}, never, never, false, never>;

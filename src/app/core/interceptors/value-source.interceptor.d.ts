@@ -11,6 +11,7 @@ import * as i0 from "@angular/core";
  * an API call. The header only describes the page; it grants nothing.
  */
 export declare const VALUE_SOURCE_HEADER = "X-Sentient-Source";
+export declare const ACTION_NOTE_HEADER = "X-Sentient-Action-Note";
 /** Remember a dashboard's title so changes made on it name the dashboard. */
 export declare function rememberDashboardTitle(id: string, title: string): void;
 /** Whether a request writes a value the audit log records with its source. */

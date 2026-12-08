@@ -86,7 +86,6 @@ export declare class StDataKeysComponent implements ControlValueAccessor, OnInit
     private getDataKeyTypesToFetch;
     private fetchEntityKeysByAlias;
     private fetchEntityKeysByEntityId;
-    private createDataKeyFilter;
     private mapKeysToDataKeys;
     static ɵfac: i0.ɵɵFactoryDeclaration<StDataKeysComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<StDataKeysComponent, "st-data-keys", never, { "label": { "alias": "label"; "required": false; }; "placeholder": { "alias": "placeholder"; "required": false; }; "latestDataKeys": { "alias": "latestDataKeys"; "required": false; }; "entityId": { "alias": "entityId"; "required": false; }; "entityAliasId": { "alias": "entityAliasId"; "required": false; }; "aliasController": { "alias": "aliasController"; "required": false; }; "chartType": { "alias": "chartType"; "required": false; }; "dataKeyType": { "alias": "dataKeyType"; "required": false; }; "datasourceType": { "alias": "datasourceType"; "required": false; }; "maxKeys": { "alias": "maxKeys"; "required": false; }; "simpleMode": { "alias": "simpleMode"; "required": false; }; "isHorizontal": { "alias": "isHorizontal"; "required": false; }; "attributeScope": { "alias": "attributeScope"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; }, {}, never, never, false, never>;

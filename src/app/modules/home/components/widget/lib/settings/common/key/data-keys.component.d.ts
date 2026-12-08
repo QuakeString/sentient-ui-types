@@ -123,7 +123,6 @@ export declare class DataKeysComponent implements ControlValueAccessor, OnInit, 
     dataKeyHasPostprocessing(key: DataKey): boolean;
     private fetchKeys;
     private getKeys;
-    private createDataKeyFilter;
     textIsNotEmpty(text: string): boolean;
     clear(value?: string, focus?: boolean): void;
     get isCountDatasource(): boolean;

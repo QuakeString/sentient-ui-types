@@ -81,7 +81,6 @@ export declare class DataKeyInputComponent implements ControlValueAccessor, OnIn
     onKeyInputFocus(): void;
     private fetchKeys;
     private getKeys;
-    private createDataKeyFilter;
     private addKeyFromChipValue;
     private clearKeySearchCache;
     private updateModel;
