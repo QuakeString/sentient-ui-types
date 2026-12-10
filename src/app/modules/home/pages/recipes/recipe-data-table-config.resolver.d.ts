@@ -19,6 +19,9 @@ export declare class RecipeDataTableConfigResolver {
     constructor(translate: TranslateService, datePipe: DatePipe, recipeService: RecipeService, dialog: MatDialog, store: Store<AppState>, permissionService: PermissionService);
     resolve(): EntityTableConfig<RecipeData>;
     private fetchRecipeData;
+    private activeByRecipe;
+    /** Active (green) per device the record was last sent to successfully; amber where its latest send failed. */
+    private activeCell;
     private saveRecipeData;
     /** Greys out cells of disabled records — same visual treatment as the
      *  scheduler-events table, applied per-column. */

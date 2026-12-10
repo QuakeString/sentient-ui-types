@@ -1,6 +1,7 @@
 import { BaseData } from '@shared/models/base-data';
 import { RecipeId } from '@shared/models/id/recipe-id';
 import { RecipeDataId } from '@shared/models/id/recipe-data-id';
+import type { RecipeCheckResult, RecipeView } from '@shared/models/recipe-view';
 export declare enum RecipeElementType {
     Integer = "integer",
     Double = "double",
@@ -54,7 +55,10 @@ export interface RecipeLiveSource {
 }
 /** Schema element. Matches `api/src/services/recipe_service.rs::RecipeElement`. */
 export interface RecipeElement {
+    /** The identifier formulas and checks use (letters, digits, `_`). */
     key: string;
+    /** The name people see; absent = the key made readable (`elementLabel`). */
+    label?: string;
     type: RecipeElementType;
     unit?: string;
     default?: unknown;
@@ -71,6 +75,17 @@ export interface RecipeElement {
     formula?: string;
     live?: RecipeLiveSource;
     decimals?: number;
+    /** Where it shows in the recipe data editor and widget (recipe-layout.ts); absent = the plain list. */
+    layout?: RecipeElementLayout;
+}
+/** An element's place in the recipe's tables: a cell (table, row, column), or the totals under them. */
+export interface RecipeElementLayout {
+    table?: string;
+    row?: string;
+    column?: string;
+    footer?: boolean;
+    /** Header of the table's first column, e.g. Step (any element of the table may carry it). */
+    rows_title?: string;
 }
 /** Recipe = per-device schema. Extends BaseData so it works with
  *  EntityTableConfig / EntityComponent. */
@@ -85,6 +100,8 @@ export interface Recipe extends BaseData<RecipeId> {
     sourceEntityId?: string;
     description?: string;
     elements?: RecipeElement[];
+    /** How the values show and the checks on them (recipe-view.ts); absent = from the elements' table places. */
+    view?: RecipeView | null;
     enabled?: boolean;
     deviceDeleted?: boolean;
     updatedTime?: number;
@@ -118,6 +135,7 @@ export interface CreateRecipeRequest {
     name: string;
     description?: string;
     elements: RecipeElement[];
+    view?: RecipeView | null;
     enabled?: boolean;
 }
 export interface UpdateRecipeRequest {
@@ -133,6 +151,8 @@ export interface UpdateRecipeRequest {
     name?: string;
     description?: string;
     elements?: RecipeElement[];
+    /** Present (even null) replaces the view; absent keeps it. */
+    view?: RecipeView | null;
     enabled?: boolean;
 }
 export interface CreateRecipeDataRequest {
@@ -197,12 +217,37 @@ export interface RecipePreparedSend {
     blocked: string[];
     needsConfirmation: string[];
     devices: RecipeDeviceWrites[];
+    /** The recipe's checks against these values (and built-ins such as a device offline). */
+    checks?: RecipeCheckResult[];
 }
 export interface RecipeSendRequest {
     liveOverrides?: Record<string, unknown>;
     confirm?: boolean;
     deviceIds?: string[];
     retryOf?: string;
+    /** Warning check ids the operator acknowledged. */
+    acknowledged?: string[];
+    /** Checkpoint ids the operator confirmed. */
+    confirmed?: string[];
+    /** Checkpoint id → the note from the action-password check. */
+    approvals?: Record<string, string>;
+}
+/** Per target device: the record last sent to it successfully, and a later send that failed there. */
+export interface RecipeActiveDevice {
+    deviceId: string;
+    deviceName?: string;
+    active?: RecipeActiveSend | null;
+    lastFailure?: (RecipeActiveSend & {
+        error?: string;
+        values?: DispatchedElement[];
+    }) | null;
+}
+export interface RecipeActiveSend {
+    recordId: string;
+    recordName: string;
+    time: number;
+    userId: string;
+    userName?: string | null;
 }
 /** A send either went out (ack) or was held back (409, with the worked-out send). */
 export type RecipeSendOutcome = {

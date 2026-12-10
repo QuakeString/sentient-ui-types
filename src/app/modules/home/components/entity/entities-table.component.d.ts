@@ -111,6 +111,8 @@ export declare class EntitiesTableComponent extends PageComponent implements IEn
     cellActionDescriptorsUpdated(): void;
     headerCellStyle(column: EntityColumn<BaseData<HasId>>): any;
     clearCellCache(col: number, row: number): void;
+    /** The user whose photo or initials go before the cell text, if the column has one. */
+    cellAvatar(entity: BaseData<HasId>, column: EntityColumn<BaseData<HasId>>): import("../../../../shared/components/user-avatar.component").UserAvatarSource;
     cellContent(entity: BaseData<HasId>, column: EntityColumn<BaseData<HasId>>, row: number): SafeHtml;
     sparkLineData(entity: BaseData<HasId>, column: EntityColumn<BaseData<HasId>>): number[];
     sparkLineTotal(entity: BaseData<HasId>, column: EntityColumn<BaseData<HasId>>): number;

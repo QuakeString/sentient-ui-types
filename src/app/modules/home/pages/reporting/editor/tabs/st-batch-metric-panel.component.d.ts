@@ -19,7 +19,7 @@ export declare class StBatchMetricPanelComponent implements OnInit {
     fnOptions: StBatchMetricFn[];
     metricForm: import("@angular/forms").FormGroup<{
         key: import("@angular/forms").FormControl<string>;
-        fn: import("@angular/forms").FormControl<"count" | "min" | "max" | "first" | "last" | "avg" | "stddev" | "delta" | "sum">;
+        fn: import("@angular/forms").FormControl<"count" | "min" | "sum" | "avg" | "max" | "first" | "last" | "stddev" | "delta">;
     }>;
     constructor(fb: FormBuilder, popover: TbPopoverComponent<StBatchMetricPanelComponent>);
     /** Key suggestions for the autocomplete: the resolved telemetry keys,

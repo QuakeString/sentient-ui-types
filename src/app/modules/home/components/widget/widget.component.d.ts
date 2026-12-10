@@ -20,6 +20,7 @@ import { WidgetComponentService } from './widget-component.service';
 import { Timewindow } from '@shared/models/time/time.models';
 import { CancelAnimationFrame, RafService } from '@core/services/raf.service';
 import { UnitService } from '@core/services/unit.service';
+import { RpcMethodService } from '@core/http/rpc-method.service';
 import { DashboardService } from '@core/http/dashboard.service';
 import { EntityService } from '@core/http/entity.service';
 import { EntityDataService } from '@core/api/entity-data.service';
@@ -68,6 +69,7 @@ export declare class WidgetComponent extends PageComponent implements OnInit, On
     private http;
     private homeService;
     private widgetFirstLoad;
+    private rpcMethodService;
     private static openStateDialogs;
     widgetTitlePanel: TemplateRef<any>;
     widgetHeaderActionsPanel: TemplateRef<any>;
@@ -125,7 +127,7 @@ export declare class WidgetComponent extends PageComponent implements OnInit, On
     private resizePending;
     private pendingResize;
     private shellResizingSubscribed;
-    constructor(store: Store<AppState>, timewindowPreference: TimewindowPreferenceService, route: ActivatedRoute, router: Router, widgetComponentService: WidgetComponentService, elementRef: ElementRef, injector: Injector, dialog: MatDialog, overlay: Overlay, renderer: Renderer2, popoverService: TbPopoverService, embedDashboardDialogComponent: ComponentType<any>, dashboardPageComponent: ComponentType<any>, modulesMap: IModulesMap, resources: ResourcesService, timeService: TimeService, deviceService: DeviceService, entityService: EntityService, dashboardService: DashboardService, entityDataService: EntityDataService, alarmDataService: AlarmDataService, translate: TranslateService, utils: UtilsService, dashboardUtils: DashboardUtilsService, mobileService: MobileService, raf: RafService, actionProtectionService: ActionProtectionService, unitService: UnitService, ngZone: NgZone, cd: ChangeDetectorRef, http: HttpClient, homeService: HomeService, widgetFirstLoad: WidgetFirstLoadService);
+    constructor(store: Store<AppState>, timewindowPreference: TimewindowPreferenceService, route: ActivatedRoute, router: Router, widgetComponentService: WidgetComponentService, elementRef: ElementRef, injector: Injector, dialog: MatDialog, overlay: Overlay, renderer: Renderer2, popoverService: TbPopoverService, embedDashboardDialogComponent: ComponentType<any>, dashboardPageComponent: ComponentType<any>, modulesMap: IModulesMap, resources: ResourcesService, timeService: TimeService, deviceService: DeviceService, entityService: EntityService, dashboardService: DashboardService, entityDataService: EntityDataService, alarmDataService: AlarmDataService, translate: TranslateService, utils: UtilsService, dashboardUtils: DashboardUtilsService, mobileService: MobileService, raf: RafService, actionProtectionService: ActionProtectionService, unitService: UnitService, ngZone: NgZone, cd: ChangeDetectorRef, http: HttpClient, homeService: HomeService, widgetFirstLoad: WidgetFirstLoadService, rpcMethodService: RpcMethodService);
     ngOnInit(): void;
     /**
      * Whether a header action button carries a colour the user picked. The
@@ -214,6 +216,6 @@ export declare class WidgetComponent extends PageComponent implements OnInit, On
     private processResourcesLoadErrors;
     private getActiveEntityInfo;
     private checkSize;
-    static ɵfac: i0.ɵɵFactoryDeclaration<WidgetComponent, [null, null, null, null, null, null, null, null, null, null, null, null, null, { optional: true; }, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<WidgetComponent, [null, null, null, null, null, null, null, null, null, null, null, null, null, { optional: true; }, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]>;
     static ɵcmp: i0.ɵɵComponentDeclaration<WidgetComponent, "tb-widget", never, { "widgetTitlePanel": { "alias": "widgetTitlePanel"; "required": false; }; "widgetHeaderActionsPanel": { "alias": "widgetHeaderActionsPanel"; "required": false; }; "isEdit": { "alias": "isEdit"; "required": false; }; "isPreview": { "alias": "isPreview"; "required": false; }; "isMobile": { "alias": "isMobile"; "required": false; }; "dashboardWidget": { "alias": "dashboardWidget"; "required": false; }; "widget": { "alias": "widget"; "required": false; }; }, {}, never, never, false, never>;
 }

@@ -1,3 +1,4 @@
+import { RpcMethod } from '@shared/models/rpc-method.models';
 import { DestroyRef, EventEmitter, OnInit } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
 import { TbPopoverComponent } from '@shared/components/popover.component';
@@ -39,6 +40,15 @@ export declare class SetValueActionSettingsPanelComponent extends PageComponent 
     expandedIndex: number;
     constructor(fb: UntypedFormBuilder, widgetService: WidgetService, store: Store<AppState>, destroyRef: DestroyRef);
     get actionsFormArray(): UntypedFormArray;
+    /**
+     * A method picked from the list fills in the parameters from its template,
+     * but only when they are empty or still the previous method's template:
+     * parameters the user wrote stay as they are.
+     */
+    onRpcMethodPicked(group: UntypedFormGroup, picked: {
+        method: RpcMethod;
+        previous: RpcMethod | null;
+    }): void;
     get actionGroups(): UntypedFormGroup[];
     ngOnInit(): void;
     cancel(): void;

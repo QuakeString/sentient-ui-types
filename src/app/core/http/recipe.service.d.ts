@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { RequestConfig } from './http-utils';
-import { CreateRecipeDataRequest, CreateRecipeRequest, Recipe, RecipeData, SendAck, SendHistoryRow, UpdateRecipeDataRequest, UpdateRecipeRequest, RecipePreparedSend, RecipeSendOutcome, RecipeSendRequest } from '@shared/models/recipe.models';
+import { CreateRecipeDataRequest, CreateRecipeRequest, Recipe, RecipeData, SendAck, SendHistoryRow, UpdateRecipeDataRequest, UpdateRecipeRequest, RecipePreparedSend, RecipeSendOutcome, RecipeSendRequest, RecipeActiveDevice } from '@shared/models/recipe.models';
 import * as i0 from "@angular/core";
 type RecipeId = string;
 type RecipeDataId = string;
@@ -58,6 +58,8 @@ export declare class RecipeService {
     sendRecipeDataWith(id: RecipeDataId, body: RecipeSendRequest, config?: RequestConfig): Observable<RecipeSendOutcome>;
     /** Works out a send without writing (live readings, calculated values, limits, writes per device). */
     previewRecipe(recipeId: string, values: Record<string, unknown>, liveOverrides?: Record<string, unknown>, config?: RequestConfig): Observable<RecipePreparedSend>;
+    /** Per target device: the record last sent to it successfully (from the send history; not read back). */
+    getRecipeActive(recipeId: string, config?: RequestConfig): Observable<RecipeActiveDevice[]>;
     getSendHistory(id: RecipeDataId, opts?: {
         from?: number;
         to?: number;

@@ -73,6 +73,8 @@ export interface CriticalWrite {
     unit?: string;
     old?: any;
     new: any;
+    /** The device the rule is on, when the write goes to several. */
+    device?: string;
 }
 export interface CriticalNeeds {
     ownPassword: boolean;
@@ -90,6 +92,8 @@ export interface CriticalAuthorizeRequest {
     entityType: string;
     entityId: string;
     writes: PlannedWrite[];
+    /** More devices the same writes go to (an RPC to several devices); each gets its pass. */
+    alsoEntityIds?: string[];
     passwords?: {
         [name: string]: string;
     };
@@ -103,6 +107,10 @@ export interface CriticalAuthorizeResult extends Omit<ActionProtectionVerifyResu
     /** The password that failed: a name, "own", "action" or "reason". */
     failed?: string;
     grant?: string;
+    /** Every target's pass, by entity id (several targets). */
+    grants?: {
+        [entityId: string]: string;
+    };
     expiresAt?: number;
     message?: string;
 }

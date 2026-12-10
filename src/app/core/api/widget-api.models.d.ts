@@ -1,3 +1,4 @@
+import type { RpcMethodService } from '@core/http/rpc-method.service';
 import { Observable } from 'rxjs';
 import { EntityId } from '@app/shared/models/id/entity-id';
 import { DataSet, Datasource, DatasourceData, DatasourceType, KeyInfo, LegendConfig, LegendData, TargetDevice, WidgetAction, WidgetActionDescriptor, widgetType } from '@shared/models/widget.models';
@@ -71,6 +72,13 @@ export interface AliasInfo {
     currentEntity?: EntityInfo;
     entityParamName?: string;
     resolveMultiple?: boolean;
+    /** The current entity was picked on the dashboard (entity selector), not just the first one. */
+    picked?: boolean;
+}
+/** An alias's devices (in alias order) and the device picked on the dashboard, if any. */
+export interface AliasDevices {
+    devices: EntityInfo[];
+    picked: EntityInfo | null;
 }
 export interface StateEntityInfo {
     entityParamName: string;
@@ -88,6 +96,7 @@ export interface IAliasController {
     resolveKeyEntities(aliasId: string, keyType: EntityKeyType, keys: Array<string>): Observable<{
         [key: string]: EntityInfo;
     }>;
+    resolveAliasDevices(aliasId: string): Observable<AliasDevices>;
     resolveSingleEntityInfoForTargetDevice(targetDevice: TargetDevice): Observable<EntityInfo>;
     resolveDatasources(datasources: Array<Datasource>, singleEntity?: boolean, pageSize?: number): Observable<Array<Datasource>>;
     resolveAlarmSource(alarmSource: Datasource): Observable<Datasource>;
@@ -167,6 +176,8 @@ export declare class WidgetSubscriptionContext {
     raf: RafService;
     unitService: UnitService;
     widgetUtils: IWidgetUtils;
+    /** For where an RPC goes on an alias of several devices (rpc-targets.ts). */
+    rpcMethodService?: RpcMethodService;
     getServerTimeDiff: () => Observable<number>;
 }
 export type SubscriptionMessageSeverity = 'info' | 'warn' | 'error' | 'success';

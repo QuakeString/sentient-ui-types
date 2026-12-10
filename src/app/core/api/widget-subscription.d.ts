@@ -99,6 +99,12 @@ export declare class WidgetSubscription implements IWidgetSubscription {
     sendTwoWayCommand(method: string, params?: any, timeout?: number, persistent?: boolean, persistentPollingInterval?: number, retries?: number, additionalInfo?: any, requestUUID?: string): Observable<any>;
     clearRpcError(): void;
     completedCommand(): void;
+    /**
+     * The devices an RPC goes to: on an alias of several devices, every device
+     * that defines the method (the first of them for a read), else the widget's
+     * target device (rpc-targets.ts).
+     */
+    private rpcTargetIds;
     sendCommand(oneWayElseTwoWay: boolean, method: string, params?: any, timeout?: number, persistent?: boolean, persistentPollingInterval?: number, retries?: number, additionalInfo?: any, requestUUID?: string): Observable<any>;
     update(isTimewindowTypeChanged?: boolean): void;
     subscribe(): void;

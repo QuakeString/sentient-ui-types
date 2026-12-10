@@ -1,4 +1,5 @@
 import { BaseData, HasId } from '@shared/models/base-data';
+import type { UserAvatarSource } from '@shared/components/user-avatar.component';
 import { EntitiesDataSource, EntitiesFetchFunction } from '@home/models/datasource/entity-datasource';
 import { Observable } from 'rxjs';
 import { DatePipe } from '@angular/common';
@@ -79,6 +80,9 @@ export declare class EntityTableColumn<T extends BaseData<HasId>> extends BaseEn
     isNumberColumn: boolean;
     actionCell: CellActionDescriptor<T>;
     constructor(key: string, title: string, width?: string, cellContentFunction?: CellContentFunction<T>, cellStyleFunction?: CellStyleFunction<T>, sortable?: boolean, headerCellStyleFunction?: HeaderCellStyleFunction<T>, cellTooltipFunction?: CellTooltipFunction<T>, isNumberColumn?: boolean, actionCell?: CellActionDescriptor<T>);
+    /** A user's photo or initials (st-user-avatar) before the cell text: a
+     *  user-like object with its id, or null for none. */
+    avatarFunction: (entity: T) => UserAvatarSource | null;
 }
 export declare class EntityActionTableColumn<T extends BaseData<HasId>> extends BaseEntityTableColumn<T> {
     key: string;
@@ -175,6 +179,10 @@ export declare class EntityTableConfig<T extends BaseData<HasId>, P extends Page
     entityComponent: Type<EntityComponent<T, P, L>>;
     entityTabsComponent: Type<EntityTabsComponent<T, P, L>>;
     addDialogStyle: {};
+    /** A full-screen button in the Add dialog's header (big forms, e.g. recipes). */
+    addDialogFullscreenToggle: boolean;
+    /** The help icon right after the Add dialog's title instead of at the right end. */
+    addDialogHelpBesideTitle: boolean;
     defaultSortOrder: SortOrder;
     displayPagination: boolean;
     pageMode: boolean;

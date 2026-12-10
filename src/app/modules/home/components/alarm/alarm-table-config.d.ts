@@ -6,7 +6,7 @@ import { TimePageLink } from '@shared/models/page/page-link';
 import { Observable } from 'rxjs';
 import { PageData } from '@shared/models/page/page-data';
 import { EntityId } from '@shared/models/id/entity-id';
-import { AlarmAssignee, AlarmInfo, AlarmsMode } from '@app/shared/models/alarm.models';
+import { AlarmInfo, AlarmsMode } from '@app/shared/models/alarm.models';
 import { AlarmService } from '@app/core/http/alarm.service';
 import { DialogService } from '@core/services/dialog.service';
 import { Store } from '@ngrx/store';
@@ -33,11 +33,14 @@ export declare class AlarmTableConfig extends EntityTableConfig<AlarmInfo, TimeP
     private utilsService;
     private authUser;
     alarmFilterConfig: AlarmFilterConfig;
+    /** Same object per assignee, so st-user-avatar sees no change between checks. */
+    private readonly assigneeAvatars;
     constructor(alarmService: AlarmService, entityService: EntityService, dialogService: DialogService, translate: TranslateService, datePipe: DatePipe, dialog: MatDialog, alarmsMode: AlarmsMode, entityId: EntityId, defaultAlarmFilterConfig: AlarmFilterConfig, store: Store<AppState>, viewContainerRef: ViewContainerRef, overlay: Overlay, cd: ChangeDetectorRef, utilsService: UtilsService, pageMode?: boolean);
     fetchAlarms(pageLink: TimePageLink): Observable<PageData<AlarmInfo>>;
     showAlarmDetails(entity: AlarmInfo): void;
     getAssigneeTemplate(entity: AlarmInfo): string;
-    getAvatarBgColor(alarmAssignee: AlarmAssignee): string;
+    /** The assignee for st-user-avatar (photo, or initials), with the user id. */
+    private assigneeAvatar;
     openAlarmAssigneePanel($event: Event, entity: AlarmInfo): void;
     ackAlarms($event: Event, alarms: Array<AlarmInfo>): void;
     clearAlarms($event: Event, alarms: Array<AlarmInfo>): void;

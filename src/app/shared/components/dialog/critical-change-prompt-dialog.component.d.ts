@@ -13,6 +13,8 @@ export interface CriticalChangePromptDialogData {
     entityType: string;
     entityId: string;
     entityName?: string;
+    /** More devices the same writes go to; each gets its pass. */
+    alsoEntityIds?: string[];
     writes: PlannedWrite[];
     requirements: CriticalRequirements;
     /** The widget's own protection, if any (merged into this prompt). */
@@ -53,6 +55,7 @@ export declare class CriticalChangePromptDialogComponent extends DialogComponent
         key: string;
         old: string;
         nu: string;
+        device?: string;
     }[];
     constructor(store: Store<AppState>, router: Router, dialogRef: MatDialogRef<CriticalChangePromptDialogComponent, boolean>, data: CriticalChangePromptDialogData, fb: FormBuilder, translate: TranslateService, criticalParameterService: CriticalParameterService);
     get title(): string;

@@ -1,4 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, OnDestroy, TemplateRef } from '@angular/core';
+import { RecipeView } from '@shared/models/recipe-view';
 import { EntityKeysPanelComponent } from '@home/components/entity-keys-panel/entity-keys-panel.component';
 import { Store } from '@ngrx/store';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
@@ -13,9 +14,9 @@ import { CustomerService } from '@core/http/customer.service';
 import { Customer } from '@shared/models/customer.model';
 import { DeviceService } from '@core/http/device.service';
 import { DeviceInfo } from '@shared/models/device.models';
-import { FormControl } from '@angular/forms';
+import { AbstractControl, FormControl } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { Recipe, RecipeElementKind, RecipeElementTargetKind, RecipeElementType, RecipeSourceType } from '@shared/models/recipe.models';
+import { Recipe, RecipeElement, RecipeElementKind, RecipeElementTargetKind, RecipeElementType, RecipeSourceType } from '@shared/models/recipe.models';
 import { AssetService } from '@core/http/asset.service';
 import { EntityViewService } from '@core/http/entity-view.service';
 import { EntityService } from '@core/http/entity.service';
@@ -83,8 +84,8 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
     readonly SOURCE_TYPES: RecipeSourceType[];
     readonly READ_FROM: string[];
     readonly AGE_UNITS: string[];
-    /** Which half of the recipe the dialog shows: its details or its elements. */
-    readonly view: import("@angular/core").WritableSignal<"details" | "elements">;
+    /** Which part of the recipe the dialog shows: details, elements, view or checks. */
+    readonly view: import("@angular/core").WritableSignal<"details" | "view" | "checks" | "elements">;
     /** Devices the elements can write to (the owner's devices). */
     readonly targetDevices: import("@angular/core").WritableSignal<SourceOption[]>;
     /** Entities a live element can read, per entity type (loaded on demand). */
@@ -195,6 +196,32 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
     buildForm(entity: Recipe): UntypedFormGroup;
     updateForm(entity: Recipe): void;
     prepareFormValue(formValue: any): any;
+    private viewModel?;
+    /** The recipe's view and checks being edited (its own, else migrated from the elements' old table places). */
+    get recipeView(): RecipeView;
+    onViewChange(next: RecipeView): void;
+    /** The view to store: null when it holds nothing. */
+    private viewToSave;
+    private editorElementsSig;
+    private editorElementsCache;
+    /** The elements as the form has them now, for the View and Checks editors. */
+    get editorElements(): RecipeElement[];
+    /** Checks per table block (by id), for the count on its card. */
+    get checksPerTable(): Record<string, number>;
+    /** An element key changed: the view and the check conditions follow it. */
+    private renameKeyInView;
+    /** An element was removed: it leaves the view too. */
+    private removeKeyFromView;
+    /** Keys typed by hand: Label no longer changes them. */
+    private _manualKeys?;
+    private get manualKeys();
+    private _lastKeys?;
+    private get lastKeys();
+    markKeyManual(group: AbstractControl): void;
+    /** A new element's key follows its label (slug, unique) until the key is edited by hand. */
+    private keyFollowsLabel;
+    /** The label shown in the element list header. */
+    headerLabel(group: AbstractControl): string;
     /** The form group of one element, with every kind's fields. */
     private elementGroup;
     /** Kind / target dependent rules: which fields are required. */

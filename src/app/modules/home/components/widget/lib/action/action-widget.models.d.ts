@@ -269,6 +269,13 @@ export declare class ExecuteRpcValueSetter<V> extends ValueSetter<V> {
     private readonly executeRpcSettings;
     constructor(ctx: WidgetContext, settings: SetValueSettings, simulated: boolean);
     plannedWrites(value: V): Observable<PlannedWrite[]>;
+    /**
+     * The devices this call goes to, for the prompt: on an alias of several
+     * devices, every one that defines the method (rpc-targets.ts). Several: the
+     * first one carries the names of all, and the others are remembered too, so
+     * their requests don't ask again.
+     */
+    writeTarget(): Observable<WriteTarget | undefined>;
     protected doSetValue(data: any): Observable<any>;
 }
 export declare abstract class TelemetryValueSetter<V> extends ValueSetter<V> {

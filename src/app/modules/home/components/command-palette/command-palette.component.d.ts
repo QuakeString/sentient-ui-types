@@ -171,6 +171,6 @@ export declare class CommandPaletteComponent implements OnInit, AfterViewInit {
     private suggestedCommands;
     private commandItem;
     private loadOtherLanguages;
-    static ɵfac: i0.ɵɵFactoryDeclaration<CommandPaletteComponent, never>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<CommandPaletteComponent, [null, null, null, null, null, null, null, null, null, null, null, null, null, null, { optional: true; }, null, null, null, null]>;
     static ɵcmp: i0.ɵɵComponentDeclaration<CommandPaletteComponent, "st-command-palette", never, {}, {}, never, never, true, never>;
 }

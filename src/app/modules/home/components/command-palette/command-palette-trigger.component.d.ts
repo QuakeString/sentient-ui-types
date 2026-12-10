@@ -1,4 +1,4 @@
-import { ElementRef, EventEmitter, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { ElementRef, EventEmitter, Injector, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { CommandPaletteHost, CommandPaletteRect, CommandPaletteService } from './command-palette.service';
 import * as i0 from "@angular/core";
 /**
@@ -14,6 +14,7 @@ export declare class CommandPaletteTriggerComponent implements OnInit, OnDestroy
     private palette;
     private elementRef;
     private zone;
+    readonly injector: Injector;
     /**
      * 'auto': field or icon by the free space; 'icon': always the icon;
      * 'field': the field when it fits, else nothing (an icon elsewhere takes over, see compactChange).
@@ -50,7 +51,7 @@ export declare class CommandPaletteTriggerComponent implements OnInit, OnDestroy
     private fixedOffset;
     private readonly onWindowResize;
     private readonly onDocumentPointerDown;
-    constructor(palette: CommandPaletteService, elementRef: ElementRef<HTMLElement>, zone: NgZone);
+    constructor(palette: CommandPaletteService, elementRef: ElementRef<HTMLElement>, zone: NgZone, injector: Injector);
     get input(): HTMLInputElement;
     ngOnInit(): void;
     ngOnDestroy(): void;

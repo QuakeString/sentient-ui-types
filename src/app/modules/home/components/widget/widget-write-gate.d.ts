@@ -13,6 +13,8 @@ export interface WriteTarget {
     entityType: string;
     id: string;
     name?: string;
+    /** More entities the same writes go to (an RPC to several devices); confirmed together. */
+    also?: string[];
 }
 /**
  * The one place every value a widget writes goes through, whatever wrote it:

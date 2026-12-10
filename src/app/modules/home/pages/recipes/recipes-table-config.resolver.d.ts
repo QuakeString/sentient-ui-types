@@ -36,6 +36,9 @@ export declare class RecipesTableConfigResolver {
      *  per-recipe cascade choice would be unworkable for N rows). */
     private bulkDelete;
     private fetchRecipes;
+    private activeByRecipe;
+    /** Per device: "Device · record" (green), amber when the latest send to it failed. */
+    private activeCell;
     private saveRecipe;
     static ɵfac: i0.ɵɵFactoryDeclaration<RecipesTableConfigResolver, never>;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;

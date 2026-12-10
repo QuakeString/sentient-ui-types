@@ -6,6 +6,8 @@ import { AppState } from '@core/core.state';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { RecipeService } from '@core/http/recipe.service';
 import { RecipeDeviceResult, RecipeElement, RecipeElementKind, RecipeLiveReading, RecipePreparedSend, SendHistoryRow } from '@shared/models/recipe.models';
+import { RecipeCheckResult } from '@shared/models/recipe-view';
+import { ActionPasswordService } from '@core/http/action-password.service';
 import * as i0 from "@angular/core";
 export interface RecipeSendDialogData {
     recipeDataId: string;
@@ -36,6 +38,7 @@ export declare class RecipeSendDialogComponent extends DialogComponent<RecipeSen
     data: RecipeSendDialogData;
     dialogRef: MatDialogRef<RecipeSendDialogComponent, RecipeSendDialogResult>;
     private recipeService;
+    private actionPasswordService;
     readonly KIND: typeof RecipeElementKind;
     readonly elements: import("@angular/core").WritableSignal<RecipeElement[]>;
     readonly prepared: import("@angular/core").WritableSignal<RecipePreparedSend>;
@@ -50,13 +53,42 @@ export declare class RecipeSendDialogComponent extends DialogComponent<RecipeSen
     readonly history: import("@angular/core").WritableSignal<SendHistoryRow[]>;
     readonly error: import("@angular/core").WritableSignal<string>;
     readonly problemKeys: import("@angular/core").Signal<Set<string>>;
+    /** Warning check ids acknowledged ("I've seen this"). */
+    readonly acknowledged: import("@angular/core").WritableSignal<Set<string>>;
+    /** Checkpoints confirmed by the operator (mode confirm). */
+    readonly checkpointConfirmed: import("@angular/core").WritableSignal<Set<string>>;
+    /** Checkpoint id → approval note (mode password), and what approved it. */
+    readonly approvals: import("@angular/core").WritableSignal<Record<string, {
+        note: string;
+        by: string;
+    }>>;
+    /** Password typed per checkpoint, and the last approval error. */
+    readonly approvalPassword: import("@angular/core").WritableSignal<Record<string, string>>;
+    readonly approvalError: import("@angular/core").WritableSignal<Record<string, string>>;
+    readonly approving: import("@angular/core").WritableSignal<string>;
+    /** The checks that matter for sending (results that can't tell yet left out). */
+    readonly sendChecks: import("@angular/core").Signal<RecipeCheckResult[]>;
+    readonly checksBlocking: import("@angular/core").Signal<RecipeCheckResult[]>;
+    readonly warningsOpen: import("@angular/core").Signal<RecipeCheckResult[]>;
+    readonly checkpointsOpen: import("@angular/core").Signal<RecipeCheckResult[]>;
+    /** What still stands in the way, for the footer. */
+    readonly waitingFor: import("@angular/core").Signal<"" | "recipe.send-waiting-block" | "recipe.send-waiting-ack" | "recipe.send-waiting-approval" | "recipe.send-waiting-confirm">;
     readonly canSend: import("@angular/core").Signal<boolean>;
+    readonly label: (el: RecipeElement | null | undefined) => string;
     /** Values listed in the dialog: everything but the operator's inputs (those are the record's). */
     readonly workedOut: import("@angular/core").Signal<RecipeElement[]>;
     private refresh$;
     private destroyRef;
-    constructor(store: Store<AppState>, router: Router, data: RecipeSendDialogData, dialogRef: MatDialogRef<RecipeSendDialogComponent, RecipeSendDialogResult>, recipeService: RecipeService);
+    constructor(store: Store<AppState>, router: Router, data: RecipeSendDialogData, dialogRef: MatDialogRef<RecipeSendDialogComponent, RecipeSendDialogResult>, recipeService: RecipeService, actionPasswordService: ActionPasswordService);
     ngOnInit(): void;
+    checkpointPassed(r: RecipeCheckResult): boolean;
+    acknowledge(id: string, on: boolean): void;
+    confirmCheckpoint(id: string, on: boolean): void;
+    setApprovalPassword(id: string, value: string): void;
+    /** The password's name, for `${Name}` references. */
+    passwordName(r: RecipeCheckResult): string;
+    /** Checks the approver's password; the note it gives goes with the send (and into the audit log). */
+    approve(r: RecipeCheckResult): void;
     live(key: string): RecipeLiveReading | undefined;
     value(key: string): unknown;
     problem(key: string): string | undefined;

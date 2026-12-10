@@ -145,6 +145,18 @@ export declare class TbPopoverComponent<T = any> implements OnDestroy, OnInit {
     startResize(event: PointerEvent, dir: string): void;
     updatePosition(): void;
     onPositionChange(position: ConnectedOverlayPositionChange): void;
+    /** The arrow sticks out of the popover on the side facing its trigger. */
+    private arrowDetached;
+    private arrowResize;
+    /** Content that loads or grows after positioning can push the popover over its trigger. */
+    private watchArrow;
+    /**
+     * Hides the arrow when the popover no longer sits beside its trigger: a
+     * strict placement with too little room squeezes the overlay pane, the
+     * popover overflows it over the trigger, and the arrow, still on the
+     * popover's edge, ends up inside the popover away from the trigger.
+     */
+    private checkArrow;
     updateStyles(): void;
     setOverlayOrigin(origin: TbPopoverOrigin): void;
     onClickOutside(event: MouseEvent): void;

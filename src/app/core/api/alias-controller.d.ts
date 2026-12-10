@@ -1,4 +1,4 @@
-import { AliasInfo, IAliasController, StateControllerHolder, StateEntityInfo } from '@core/api/widget-api.models';
+import { AliasDevices, AliasInfo, IAliasController, StateControllerHolder, StateEntityInfo } from '@core/api/widget-api.models';
 import { Observable, Subject } from 'rxjs';
 import { Datasource, TargetDevice } from '@app/shared/models/widget.models';
 import { EntityService } from '@core/http/entity.service';
@@ -41,6 +41,8 @@ export declare class AliasController implements IAliasController {
     };
     /** Per alias: which of its entities has a key (see resolveKeyEntities). */
     private keyEntities;
+    /** An alias's devices, for where an RPC goes (resolveAliasDevices). */
+    private aliasDevices;
     constructor(utils: UtilsService, entityService: EntityService, translate: TranslateService, stateControllerHolder: StateControllerHolder, origEntityAliases: EntityAliases, origFilters: Filters, origUserFilters?: Filters);
     updateEntityAliases(newEntityAliases: EntityAliases): void;
     updateFilters(newFilters: Filters): void;
@@ -68,6 +70,12 @@ export declare class AliasController implements IAliasController {
         [key: string]: EntityInfo;
     }>;
     private findKeyEntities;
+    /**
+     * The devices of an alias, in alias order (an entity list keeps its order),
+     * and the device picked on the dashboard, if any. One query per alias,
+     * kept until the alias changes. Non-device entities are left out.
+     */
+    resolveAliasDevices(aliasId: string): Observable<AliasDevices>;
     resolveSingleEntityInfoForDeviceId(deviceId: string): Observable<EntityInfo>;
     resolveSingleEntityInfoForTargetDevice(targetDevice: TargetDevice): Observable<EntityInfo>;
     private resolveDatasource;

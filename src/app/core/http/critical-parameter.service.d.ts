@@ -13,7 +13,7 @@ export declare class CriticalParameterService {
     getAuditSettings(ownerType: string, ownerId: string, config?: RequestConfig): Observable<AuditSettings>;
     saveAuditSettings(ownerType: string, ownerId: string, settings: AuditSettings, config?: RequestConfig): Observable<AuditSettings>;
     /** Which keys of a click are critical, their old values, range refusals and what to ask. */
-    requirements(entityType: string, entityId: string, writes: PlannedWrite[], widget?: WidgetProtectionRequest): Observable<CriticalRequirements>;
+    requirements(entityType: string, entityId: string, writes: PlannedWrite[], widget?: WidgetProtectionRequest, alsoEntityIds?: string[]): Observable<CriticalRequirements>;
     /** Checks the passwords and reason; answers a short-lived pass for the write. */
     authorize(request: CriticalAuthorizeRequest): Observable<CriticalAuthorizeResult>;
     static ɵfac: i0.ɵɵFactoryDeclaration<CriticalParameterService, never>;

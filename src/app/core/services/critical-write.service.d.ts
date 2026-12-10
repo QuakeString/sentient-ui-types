@@ -27,6 +27,7 @@ export declare class CriticalWriteService {
         entityType: string;
         id: string;
         name?: string;
+        also?: string[];
     } | null | undefined, writes: PlannedWrite[], protection: ActionProtection | null | undefined, key: string, context: ActionProtectionContext): Observable<boolean>;
     static ɵfac: i0.ɵɵFactoryDeclaration<CriticalWriteService, never>;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;

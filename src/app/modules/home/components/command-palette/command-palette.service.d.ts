@@ -43,6 +43,12 @@ export interface CommandPaletteHost {
     scrimTop(): number;
     /** The palette has closed. */
     closed(): void;
+    /**
+     * The field's own injector. The palette is built under it: the services it
+     * needs that HomeModule provides (AlarmDetailsOpenerService) are not in the
+     * root injector this service lives in.
+     */
+    readonly injector?: Injector;
 }
 /** Handed to the palette component: its mode, field, and how to close it. */
 export declare abstract class CommandPaletteRef {

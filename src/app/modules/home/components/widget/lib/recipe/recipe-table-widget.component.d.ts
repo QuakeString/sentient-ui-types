@@ -13,6 +13,8 @@ import { AppState } from '@core/core.state';
 import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
 import { RecipeData, RecipeElement, RecipeElementType } from '@shared/models/recipe.models';
 import { specFor, recipeInputKind } from '@shared/models/recipe-element-type.spec';
+import { RecipeCheckResult, RecipeView } from '@shared/models/recipe-view';
+import { RecipeActiveMark } from '@shared/models/recipe-active';
 import { RecipeTableWidgetSettings } from './recipe-table-widget.models';
 import { WidgetDataExportService, WidgetDataExportFormat } from '@core/services/widget-data-export.service';
 import * as i0 from "@angular/core";
@@ -61,6 +63,18 @@ export declare class RecipeTableWidgetComponent implements OnInit, OnDestroy {
     /** In-flight schema fetches so we don't double-trigger when the user
      *  clicks expand repeatedly. */
     private schemaFetching;
+    /** All elements of recipes that show as tables (recipe-layout), by recipe id. */
+    private layoutCache;
+    /** Plain-list elements (not in a table) per schema. */
+    private plainCache;
+    /** Worked-out values (calculated, live, fixed) per row, from the recipe preview. */
+    private workedValues;
+    /** Check results per row, from the recipe preview. */
+    private rowChecks;
+    /** Views of recipes that have one (own, or from the old table places), by recipe id. */
+    private viewCache;
+    /** Re-works a row's values while its form is edited. */
+    private workRequests;
     /** Set of row ids currently expanded. We allow multiple at a time so
      *  operators can scan several recipes side-by-side. */
     expandedRowIds: Set<string>;
@@ -78,6 +92,7 @@ export declare class RecipeTableWidgetComponent implements OnInit, OnDestroy {
     readonly TYPE: typeof RecipeElementType;
     readonly inputKind: typeof recipeInputKind;
     readonly specFor: typeof specFor;
+    readonly label: (el: RecipeElement | null | undefined) => string;
     private destroy$;
     private fetchSub?;
     /** Live WS subscriber for recipe/recipe_data lifecycle events. */
@@ -157,6 +172,21 @@ export declare class RecipeTableWidgetComponent implements OnInit, OnDestroy {
      *  aware so booleans show "Yes/No", missing values show em-dash, etc. */
     displayValue(element: RecipeElement, value: unknown): string;
     savedValueFor(row: RecipeData, element: RecipeElement): unknown;
+    private rememberLayout;
+    viewFor(row: RecipeData): RecipeView | null;
+    checksFor(row: RecipeData): RecipeCheckResult[] | null;
+    /** A failing Block check stops saving this row. */
+    saveBlocked(row: RecipeData): boolean;
+    acknowledgedFor(row: RecipeData): Set<string>;
+    acknowledge(row: RecipeData, checkId: string): void;
+    /** All elements of the row's recipe when it shows as tables, else null. */
+    layoutFor(row: RecipeData): RecipeElement[] | null;
+    /** The schema's elements that are not in a table (all of them without tables). */
+    plainSchema(row: RecipeData, schema: RecipeElement[]): RecipeElement[];
+    workedFor(row: RecipeData): Record<string, unknown> | null;
+    /** Works out the row's calculated and live values for the tables. */
+    private requestWorked;
+    private watchForm;
     enterEdit(row: RecipeData): void;
     cancelEdit(row: RecipeData): void;
     /** Reset the in-progress edit form back to the saved values. */
@@ -174,6 +204,12 @@ export declare class RecipeTableWidgetComponent implements OnInit, OnDestroy {
     send(row: RecipeData): void;
     /** Persist-if-dirty + dispatch. Surfaces a single toast on completion. */
     private runSend;
+    private activeByRecipe;
+    private activeMarksCache;
+    /** Reads the Active marks of the recipes on this page (from their send history). */
+    private loadActive;
+    activeMarks(row: RecipeData): RecipeActiveMark[];
+    activeTooltip(m: RecipeActiveMark): string;
     /** The shared send dialog for a send the server held back. */
     private openSendDialog;
     /** Build a values_json object from the form, restricted to the recipe's

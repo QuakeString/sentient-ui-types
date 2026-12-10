@@ -33,6 +33,9 @@ export declare class AddEntityDialogComponent extends DialogComponent<AddEntityD
     ngOnInit(): void;
     helpLinkId(): string;
     isErrorState(control: UntypedFormControl | null, form: FormGroupDirective | NgForm | null): boolean;
+    /** Full screen (opt-in per table: `addDialogFullscreenToggle`), the global full-screen dialog class. */
+    isFullscreen: boolean;
+    toggleFullscreen(): void;
     cancel(): void;
     add(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<AddEntityDialogComponent, [null, null, null, null, null, { skipSelf: true; }]>;
