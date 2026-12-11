@@ -185,7 +185,7 @@ export declare class DashboardPageComponent extends PageComponent implements IDa
     editingWidgetLayoutOriginal: WidgetLayout;
     editingWidgetSubtitle: string;
     editingLayoutCtx: DashboardPageLayoutContext;
-    thingsboardVersion: string;
+    platformVersion: string;
     translatedDashboardTitle: string;
     currentDashboardId: string;
     currentCustomerId: string;

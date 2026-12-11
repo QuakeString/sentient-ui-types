@@ -14,6 +14,11 @@ import * as i0 from "@angular/core";
 export interface RuleNodeConfiguration {
     [key: string]: any;
 }
+/**
+ * A rule node type as SENTIENT names it: types from older exports
+ * (`org.<other>.rule.engine.…`) read as `org.sentient.rule.engine.…`.
+ */
+export declare const canonicalRuleNodeType: (type: string) => string;
 export interface RuleNode extends BaseData<RuleNodeId>, HasEntityDebugSettings {
     ruleChainId?: RuleChainId;
     type: string;
@@ -190,6 +195,6 @@ export declare enum MessageType {
     TIMESERIES_DELETED = "TIMESERIES_DELETED"
 }
 export declare const messageTypeNames: Map<MessageType, string>;
-export declare const ruleChainNodeClazz = "org.thingsboard.rule.engine.flow.TbRuleChainInputNode";
-export declare const outputNodeClazz = "org.thingsboard.rule.engine.flow.TbRuleChainOutputNode";
+export declare const ruleChainNodeClazz = "org.sentient.rule.engine.flow.TbRuleChainInputNode";
+export declare const outputNodeClazz = "org.sentient.rule.engine.flow.TbRuleChainOutputNode";
 export declare function getRuleNodeHelpLink(component: RuleNodeComponentDescriptor): string;

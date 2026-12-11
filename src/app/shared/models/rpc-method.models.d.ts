@@ -39,6 +39,11 @@ export interface RpcMethodList {
     /** Gateway: connector-level methods and the sub-devices' methods. */
     connectorMethods?: RpcMethod[];
     subDevices?: RpcSubDevice[];
+    /** Gateway: every connector (name, type), also those without methods. */
+    connectors?: Array<{
+        name: string;
+        type?: string;
+    }>;
     /** Gateway sub-device: its gateway and connector. */
     connector?: {
         gatewayId: string;

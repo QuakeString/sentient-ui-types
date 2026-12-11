@@ -5,19 +5,11 @@ import { EntityId } from '@shared/models/id/entity-id';
 import { BaseData, HasId } from '@shared/models/base-data';
 import { RpcMethodService } from '@core/http/rpc-method.service';
 import { RpcMethod } from '@shared/models/rpc-method.models';
-/** A row: a method, or (gateway) a group heading. */
+/** A row: one method. */
 export interface RpcMethodEntity extends BaseData<HasId>, Partial<Omit<RpcMethod, 'id'>> {
     methodId?: string;
-    /** A group heading row (gateway list): its label and kind. */
-    group?: {
-        label: string;
-        chip?: string;
-        chipKind?: string;
-        count?: number;
-        hint?: string;
-        key?: string;
-        collapsed?: boolean;
-    };
+    /** Gateway list: the sub-device the method goes to. */
+    subDevice?: string;
 }
 /** What the header shows next to the title. */
 export interface RpcMethodsNote {
@@ -32,8 +24,8 @@ export interface RpcMethodsNote {
 }
 /**
  * The RPC methods tab of a device or a device profile. A gateway's list is
- * read-only and grouped: the gateway's own commands, its connectors' and,
- * per sub-device, what its connector defines (sent to that sub-device).
+ * read-only, one row per method: the gateway's own commands, its
+ * connectors' and its sub-devices' (sent to that sub-device).
  */
 export declare class RpcMethodsTableConfig extends EntityTableConfig<RpcMethodEntity> {
     private rpcMethodService;
@@ -45,19 +37,22 @@ export declare class RpcMethodsTableConfig extends EntityTableConfig<RpcMethodEn
     private gateway;
     readonly note: import("@angular/core").WritableSignal<RpcMethodsNote>;
     readonly isProfile: boolean;
+    /** Gateway: connectors that define no methods (said under the table). */
+    readonly emptyConnectors: import("@angular/core").WritableSignal<string[]>;
     private list;
-    /** Sub-device groups the user folded (gateway list). */
-    private folded;
-    private foldedInit;
     constructor(rpcMethodService: RpcMethodService, translate: TranslateService, dialog: MatDialog, ownerId: EntityId, readOnly: boolean, 
     /** A gateway: its list is read-only (from the connectors and the gateway itself). */
     gateway?: boolean);
     private formatTimeout;
-    private sourceChip;
+    /** Where a method comes from, as plain text: This device, the profile's or connector's name, Gateway, sub-device · connector. */
+    private sourceText;
     private row;
-    private group;
     private fetch;
-    /** The gateway's grouped, read-only list, filtered by the search text; group order kept. */
+    /**
+     * The gateway's read-only list, one row per method: its own, those added on
+     * it, its connectors' and its sub-devices' (From says which sub-device and
+     * connector). Connectors that define no methods are said under the table.
+     */
     private gatewayRows;
     private updateNote;
     /** Add or change one of the device's (or profile's) own methods. */

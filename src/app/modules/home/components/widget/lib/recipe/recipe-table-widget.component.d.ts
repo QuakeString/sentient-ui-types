@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, ElementRef, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort, Sort } from '@angular/material/sort';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -18,7 +18,7 @@ import { RecipeActiveMark } from '@shared/models/recipe-active';
 import { RecipeTableWidgetSettings } from './recipe-table-widget.models';
 import { WidgetDataExportService, WidgetDataExportFormat } from '@core/services/widget-data-export.service';
 import * as i0 from "@angular/core";
-export declare class RecipeTableWidgetComponent implements OnInit, OnDestroy {
+export declare class RecipeTableWidgetComponent implements OnInit, AfterViewInit, OnDestroy {
     private recipeService;
     private permission;
     private dialogService;
@@ -30,6 +30,7 @@ export declare class RecipeTableWidgetComponent implements OnInit, OnDestroy {
     private zone;
     private dialog;
     private widgetDataExportService;
+    private elementRef;
     ctx: WidgetContext;
     paginator: MatPaginator;
     sort: MatSort;
@@ -97,7 +98,18 @@ export declare class RecipeTableWidgetComponent implements OnInit, OnDestroy {
     private fetchSub?;
     /** Live WS subscriber for recipe/recipe_data lifecycle events. */
     private recipeSubscriber?;
-    constructor(recipeService: RecipeService, permission: PermissionService, dialogService: DialogService, translate: TranslateService, store: Store<AppState>, fb: FormBuilder, cd: ChangeDetectorRef, telemetryWsService: TelemetryWebsocketService, zone: NgZone, dialog: MatDialog, widgetDataExportService: WidgetDataExportService);
+    constructor(recipeService: RecipeService, permission: PermissionService, dialogService: DialogService, translate: TranslateService, store: Store<AppState>, fb: FormBuilder, cd: ChangeDetectorRef, telemetryWsService: TelemetryWebsocketService, zone: NgZone, dialog: MatDialog, widgetDataExportService: WidgetDataExportService, elementRef: ElementRef<HTMLElement>);
+    /**
+     * Room the widget's toolbars keep on the right for the widget header's
+     * buttons (full screen, export, header actions) when they float over the
+     * content, i.e. when the widget shows no title.
+     */
+    headerRoom: number;
+    private headerObserver?;
+    private destroyed;
+    ngAfterViewInit(): void;
+    /** The header's buttons are drawn after the widget, so look again a few times. */
+    private watchHeaderActions;
     ngOnInit(): void;
     ngOnDestroy(): void;
     /** True when there is at least one row to export. Drives the toolbar button. */
