@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectorRef, ElementRef, OnDestroy, OnInit, Templa
 import { ImagePipe } from '@shared/pipe/image.pipe';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ScadaSymbolObject, ScadaSymbolObjectCallbacks, ScadaSymbolOperateRequest } from '@home/components/widget/lib/scada/scada-symbol.models';
+import { ScadaDeviceStateSettings } from '@home/components/widget/lib/scada/scada-symbol-widget.models';
 import { Observable } from 'rxjs';
 import { ComponentStyle } from '@shared/models/widget-settings.models';
 import { ImageService } from '@core/http/image.service';
@@ -34,6 +35,17 @@ export declare class ScadaSymbolWidgetComponent implements OnInit, AfterViewInit
     private lastContent;
     private operatePopover;
     compactError: string;
+    /** The device reads offline and the widget draws the offline look. */
+    offline: boolean;
+    /** Where the offline look goes: the symbol's box in the content area. */
+    offlineBox: {
+        left: number;
+        top: number;
+        width: number;
+        height: number;
+    } | null;
+    offlineHatch: string;
+    private offlineResize;
     constructor(widgetComponent: WidgetComponent, imagePipe: ImagePipe, sanitizer: DomSanitizer, imageService: ImageService, iconRegistry: MatIconRegistry, raf: RafService, cd: ChangeDetectorRef);
     ngOnInit(): void;
     ngAfterViewInit(): void;
@@ -55,6 +67,11 @@ export declare class ScadaSymbolWidgetComponent implements OnInit, AfterViewInit
     private showCompactError;
     private liftWidget;
     dismissCompactError(): void;
+    get deviceState(): ScadaDeviceStateSettings;
+    onScadaSymbolObjectDeviceState(offline: boolean, ownLook: boolean): void;
+    get iconColor(): string;
+    /** The symbol's drawn box, in the content area's own (unzoomed) pixels. */
+    private measureOffline;
     onScadaSymbolObjectMessage(message: string): void;
     /** Switchgear: the operate dialog, next to the clicked part of the symbol. */
     onScadaSymbolObjectOperate(event: Event, request: ScadaSymbolOperateRequest): void;

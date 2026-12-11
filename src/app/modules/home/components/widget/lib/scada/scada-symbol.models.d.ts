@@ -1,3 +1,4 @@
+import { ScadaDeviceStateSettings } from '@home/components/widget/lib/scada/scada-symbol-widget.models';
 import { ValueType } from '@shared/models/constants';
 import { Element, MatrixTransformParam, Svg } from '@svgdotjs/svg.js';
 import '@svgdotjs/svg.panzoom.js';
@@ -155,6 +156,8 @@ export interface ScadaSymbolObjectCallbacks {
     onScadaSymbolObjectError: (error: string) => void;
     onScadaSymbolObjectMessage: (message: string) => void;
     onScadaSymbolObjectOperate?: (event: Event, request: ScadaSymbolOperateRequest) => void;
+    /** The widget's device went offline or came back. `ownLook`: the symbol draws its own offline look. */
+    onScadaSymbolObjectDeviceState?: (offline: boolean, ownLook: boolean) => void;
 }
 /**
  * The reason an action failed, as one plain sentence: the last line of the
@@ -197,6 +200,7 @@ export declare class ScadaSymbolObject {
     private inputSettings;
     private callbacks;
     private simulated;
+    private deviceState?;
     private readonly metadata;
     private settings;
     private context;
@@ -205,6 +209,8 @@ export declare class ScadaSymbolObject {
     private svgShape;
     private box;
     private valueGetters;
+    /** The widget's device reads offline (see ScadaDeviceStateSettings). */
+    private deviceOffline;
     private valueActions;
     private valueSetters;
     private stateValueSubjects;
@@ -230,7 +236,7 @@ export declare class ScadaSymbolObject {
         rotation?: number;
         flipHorizontal?: boolean;
         flipVertical?: boolean;
-    });
+    }, deviceState?: ScadaDeviceStateSettings);
     destroy(): void;
     private prepareSvgShape;
     private hasBox;
@@ -275,6 +281,12 @@ export declare class ScadaSymbolObject {
     private applyCornerScale;
     private applySymbolTransform;
     setSymbolTransform(rotation: number, flipHorizontal: boolean, flipVertical: boolean): void;
+    /** Where the device state comes from, or null when the widget has no device to ask. */
+    private deviceStateSource;
+    private initDeviceState;
+    private onDeviceState;
+    /** Writes are held back while the device is offline (Device state › Block writes). */
+    private writesBlocked;
     private onValue;
     private setValue;
     private unitSymbol;
