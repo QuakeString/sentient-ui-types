@@ -125,6 +125,10 @@ export declare class RecipeTableWidgetComponent implements OnInit, AfterViewInit
      *  row per (recipe-data, element). Element schemas are lazy-loaded per recipe,
      *  so we pre-fetch every referenced schema before building the table. */
     exportData(format: WidgetDataExportFormat): void;
+    /** Spreadsheet export laid out like each record's View (recipe-data-export.ts): every
+     *  recipe is read in full (its view and all its elements) and every record worked out
+     *  by the preview, so calculated cells carry the same values the View shows. */
+    private exportAsView;
     /** Pre-fetch the element schema for every recipe referenced by the current
      *  rows (skipping any already cached) so the export can list elements in
      *  schema order with units, regardless of which rows the user expanded. */
