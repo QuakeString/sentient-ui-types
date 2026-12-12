@@ -57,6 +57,11 @@ export declare class RecipeValuesGridComponent implements OnChanges {
     values: Record<string, unknown> | null;
     /** Worked-out values (calculated, live, fixed), e.g. from the recipe preview. */
     worked: Record<string, unknown> | null;
+    /** Why values could not be worked out (from the preview), per element key. */
+    problems: {
+        key: string;
+        message: string;
+    }[] | null;
     /** Smaller cells, for the widget. */
     compact: boolean;
     /** The filter box (for recipes with many rows). */
@@ -83,6 +88,8 @@ export declare class RecipeValuesGridComponent implements OnChanges {
     isWorked(el: RecipeElement): boolean;
     value(el: RecipeElement): unknown;
     display(el: RecipeElement): string;
+    /** Why a calculated or live value is missing, when the preview says. */
+    problem(el: RecipeElement): string | null;
     invalid(el: RecipeElement): boolean;
     /** The failing check level that marks this element, if any. */
     mark(el: RecipeElement): RecipeCheckLevel | undefined;
@@ -99,6 +106,6 @@ export declare class RecipeValuesGridComponent implements OnChanges {
     /** Enter moves to the same column in the next row (Shift+Enter: up). */
     onKeydown(event: KeyboardEvent, t: number, r: number, c: number): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<RecipeValuesGridComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<RecipeValuesGridComponent, "st-recipe-values-grid", never, { "elements": { "alias": "elements"; "required": false; }; "view": { "alias": "view"; "required": false; }; "checks": { "alias": "checks"; "required": false; }; "form": { "alias": "form"; "required": false; }; "values": { "alias": "values"; "required": false; }; "worked": { "alias": "worked"; "required": false; }; "compact": { "alias": "compact"; "required": false; }; "showFilter": { "alias": "showFilter"; "required": false; }; }, {}, never, never, true, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<RecipeValuesGridComponent, "st-recipe-values-grid", never, { "elements": { "alias": "elements"; "required": false; }; "view": { "alias": "view"; "required": false; }; "checks": { "alias": "checks"; "required": false; }; "form": { "alias": "form"; "required": false; }; "values": { "alias": "values"; "required": false; }; "worked": { "alias": "worked"; "required": false; }; "problems": { "alias": "problems"; "required": false; }; "compact": { "alias": "compact"; "required": false; }; "showFilter": { "alias": "showFilter"; "required": false; }; }, {}, never, never, true, never>;
 }
 export {};

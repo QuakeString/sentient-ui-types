@@ -47,6 +47,8 @@ export declare class RecipeTableWidgetComponent implements OnInit, AfterViewInit
     loading: boolean;
     canSend: boolean;
     canWrite: boolean;
+    /** CREATE on RECIPE_DATA → the Add recipe data button. */
+    canCreate: boolean;
     canDelete: boolean;
     /** True while the Add dialog's recipe fetch is in flight (debounces the
      *  toolbar + button so a double-click can't open two dialogs). */
@@ -72,6 +74,8 @@ export declare class RecipeTableWidgetComponent implements OnInit, AfterViewInit
     private workedValues;
     /** Check results per row, from the recipe preview. */
     private rowChecks;
+    /** Per row: values the preview could not work out, and why. */
+    private rowProblems;
     /** Views of recipes that have one (own, or from the old table places), by recipe id. */
     private viewCache;
     /** Re-works a row's values while its form is edited. */
@@ -195,6 +199,10 @@ export declare class RecipeTableWidgetComponent implements OnInit, AfterViewInit
     layoutFor(row: RecipeData): RecipeElement[] | null;
     /** The schema's elements that are not in a table (all of them without tables). */
     plainSchema(row: RecipeData, schema: RecipeElement[]): RecipeElement[];
+    problemsFor(row: RecipeData): {
+        key: string;
+        message: string;
+    }[] | null;
     workedFor(row: RecipeData): Record<string, unknown> | null;
     /** Works out the row's calculated and live values for the tables. */
     private requestWorked;

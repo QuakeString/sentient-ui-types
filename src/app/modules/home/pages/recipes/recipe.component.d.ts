@@ -88,6 +88,10 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
     readonly view: import("@angular/core").WritableSignal<"details" | "view" | "checks" | "elements">;
     /** Devices the elements can write to (the owner's devices). */
     readonly targetDevices: import("@angular/core").WritableSignal<SourceOption[]>;
+    /** The Target device list while its search box has text (null: the whole list). */
+    readonly targetSearchResults: import("@angular/core").WritableSignal<SourceOption[]>;
+    /** Names of devices elements already write to, also those outside the loaded list. */
+    private readonly targetNames;
     /** Entities a live element can read, per entity type (loaded on demand). */
     readonly liveEntities: import("@angular/core").WritableSignal<Record<string, SourceOption[]>>;
     /** Latest live readings of a saved recipe (key → value), for the formula preview. */
@@ -115,6 +119,8 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
      *  `refresh()` after mutating the FormArray (the panel is OnPush, so
      *  it won't re-derive its displayed-controls list on its own). */
     elementsPanel?: EntityKeysPanelComponent;
+    /** Unsaved: the form changed (checks change it too: they are edited in a dialog). */
+    hasUnsavedChanges(): boolean;
     ngAfterViewInit(): void;
     /** Wires the owner-aware device autocomplete. Resolves any existing
      *  deviceId to its DeviceInfo for display (and locks the control in edit
@@ -135,8 +141,20 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
     private fetchSources;
     /** Current live readings of a saved recipe, so its formula preview can use them. */
     private loadLiveValues;
-    /** The owner's devices, for each element's Target device. */
+    /**
+     * The owner's devices, for each element's Target device. A tenant-owned
+     * recipe takes the devices of no customer, which are filtered after the page
+     * arrives, so the page is large; the search box finds the rest.
+     */
     private loadTargetDevices;
+    /** Names of devices elements write to that the list does not hold. */
+    private loadMissingTargetNames;
+    /** Search box of the Target device list: the server searches the owner's devices. */
+    searchTargetDevices(text: string): void;
+    /** Opening the Target device list: an empty search box, focused. */
+    onTargetDeviceOpened(open: boolean, search: HTMLInputElement): void;
+    /** The options of an element's Target device list (its device always among them). */
+    targetOptions(group: any): SourceOption[];
     /** Entities a live element can read for a type (cached per type). */
     liveEntityOptions(type: string | null | undefined): SourceOption[];
     /** Fetch the devices eligible for the current owner. Customer owner →
@@ -232,6 +250,8 @@ export declare class RecipeComponent extends EntityComponent<Recipe> implements 
     private numericKeys;
     kindOf(group: any): RecipeElementKind;
     writesOf(group: any): boolean;
+    /** A section from the header toggle; in the drawer it also brings back the Details tab. */
+    onViewToggle(value: 'details' | 'elements' | 'view' | 'checks' | null, showDetailsTab?: () => void): void;
     /** Name of an element's target device for its summary line. */
     targetDeviceName(group: any): string;
     /** Remembers the caret in a formula field (for its suggestions). */

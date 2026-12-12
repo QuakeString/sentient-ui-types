@@ -40,6 +40,11 @@ export declare class RecipeDataAddDialogComponent {
     plainElements: RecipeElement[];
     /** Calculated / live / fixed values worked out from the values typed so far. */
     worked: Record<string, unknown> | null;
+    /** Values the preview could not work out, and why. */
+    problems: {
+        key: string;
+        message: string;
+    }[] | null;
     /** The recipe's view, and its checks against the values typed so far. */
     view: RecipeView | null;
     checks: RecipeCheckResult[] | null;

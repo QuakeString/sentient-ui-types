@@ -29,6 +29,10 @@ export declare class EntityDetailsPanelComponent extends PageComponent implement
     entitiesTableConfigValue: EntityTableConfig<BaseData<HasId>>;
     isEditValue: boolean;
     selectedTab: number;
+    /** Entities that opt in (hasUnsavedChanges) are asked before edit mode is left. */
+    readonly unsavedCheck: () => boolean;
+    /** For a header template: back to the Details tab (where the entity's own sections are). */
+    readonly showDetailsTab: () => void;
     private pendingSavedTab;
     entityTypes: typeof EntityType;
     entityDetailsFormAnchor: TbAnchorComponent;
