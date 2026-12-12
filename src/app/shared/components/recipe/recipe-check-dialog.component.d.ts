@@ -1,4 +1,4 @@
-import { OnInit } from '@angular/core';
+import { OnInit, ElementRef } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatSelect } from '@angular/material/select';
 import { Store } from '@ngrx/store';
@@ -21,10 +21,11 @@ export interface RecipeCheckDialogData {
     elements: RecipeElement[];
 }
 interface Suggestion {
-    /** What goes into the condition. */
+    /** The element key: what goes into the condition. */
     text: string;
-    /** column · 3 cells · % */
-    hint: string;
+    /** The element's name. */
+    label: string;
+    unit: string;
 }
 /**
  * Adds or changes one check (a condition with a level, when it applies and a
@@ -47,6 +48,8 @@ export declare class RecipeCheckDialogComponent extends DialogComponent<RecipeCh
     /** Named passwords of the tenant, as `${Name}` references. */
     passwords: string[];
     suggestions: Suggestion[];
+    /** The word being typed (bold in the list). */
+    currentWord: string;
     private readonly original;
     private caret;
     constructor(store: Store<AppState>, router: Router, dialogRef: MatDialogRef<RecipeCheckDialogComponent, RecipeCheck>, data: RecipeCheckDialogData, translate: TranslateService, actionPasswordService: ActionPasswordService, passwordsManager: ActionPasswordsManagerService);
@@ -64,15 +67,14 @@ export declare class RecipeCheckDialogComponent extends DialogComponent<RecipeCh
     get valid(): boolean;
     cancel(): void;
     save(): void;
-    /** Table columns and rows (Table.Column), then elements, matching the word at the caret. */
-    onCondition(input: HTMLInputElement): void;
+    helpSuffix: ElementRef<HTMLElement>;
+    onDocumentClick(event: MouseEvent): void;
+    /** The fields (elements) whose name or key matches the word at the caret, best first. */
+    onCondition(input: HTMLTextAreaElement): void;
     /** Replaces the word at the caret with the chosen suggestion. */
-    pick(input: HTMLInputElement, text: string): void;
-    /** `[Table name]` when the name has characters a plain reference can't hold. */
-    private ref;
+    pick(input: HTMLTextAreaElement, text: string): void;
     /** The name being typed at the caret (letters, digits, `_`, `.`, and a `[...]` reference). */
     private wordAt;
-    private unitOf;
     static ɵfac: i0.ɵɵFactoryDeclaration<RecipeCheckDialogComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<RecipeCheckDialogComponent, "st-recipe-check-dialog", never, {}, {}, never, never, false, never>;
 }
