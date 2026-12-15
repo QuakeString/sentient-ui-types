@@ -41,6 +41,32 @@ export declare const highlightParts: (text: string, indices?: number[]) => TextP
  * Matched like a label, but never highlighted.
  */
 export declare const pageKeywords: Partial<Record<MenuId | string, string>>;
+/**
+ * A part of a page that people look for by its own name ("API keys" lives on
+ * the AI / MCP settings page). Listed under its host page, only where the
+ * host page is in the user's menu.
+ */
+export interface PageSection {
+    id: string;
+    /** Translation key of the section's name. */
+    name: string;
+    /** Menu id of the page that holds it. */
+    host: MenuId;
+    icon: string;
+    keywords: string;
+}
+export declare const pageSections: PageSection[];
+/**
+ * Every query word is the start of a word somewhere in text, in any order
+ * ("key api" → "… api key …"). Null when a word is missing.
+ */
+export declare const allWordsMatch: (rawQuery: string, text: string) => number | null;
+/**
+ * Once the page has opened, scrolls to the element named text and flashes it;
+ * a tab of that name is selected first. Gives up after about 4 s (the page
+ * loads its settings from the server).
+ */
+export declare const revealSection: (doc: Document, text: string) => void;
 /** Pages with no menu entry that every signed-in user may open. */
 export interface ExtraPage {
     id: string;
@@ -125,6 +151,8 @@ export interface PaletteItem {
     /** Navigation target; such items can also open in a new tab. */
     url?: string;
     queryParams?: Params;
+    /** After opening url: the name of the panel or setting to scroll to. */
+    reveal?: string;
     /** Commands. */
     run?: () => void;
     /** Recorded in the recent list when opened. */
@@ -160,5 +188,5 @@ export declare const recentKey: (r: {
  */
 export declare const recentIdentity: (r: PaletteRecent) => string;
 export declare const MAX_RECENT = 8;
-export declare const MAX_PAGES = 6;
+export declare const MAX_PAGES = 8;
 export declare const recentStorageKey: (userId: string) => string;

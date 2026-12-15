@@ -143,9 +143,21 @@ export declare class CommandPaletteComponent implements OnInit, AfterViewInit {
     private aiGroup;
     private scopeItems;
     private buildPages;
+    /**
+     * What lives inside the pages: panels, tabs, settings and fields
+     * (command-palette-sections.ts, generated), and the tabs of an entity's
+     * details. Each opens its page; a setting is then scrolled into view.
+     */
+    private buildSections;
     private pageEntry;
     private label;
     private matchPages;
+    /**
+     * A panel, tab or setting: by its own name (any language) or its synonyms,
+     * never by its page's name alone ("settings" would list every setting), and
+     * only by a word or better (no scattered letters), just below a page.
+     */
+    private matchSection;
     private pageItem;
     /** Types the user may search: in their menu, readable (RBAC) and openable (route guard). */
     private computeAllowedTypes;
