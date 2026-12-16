@@ -108,6 +108,15 @@ export interface ColorSettings {
     gradient?: ColorGradientSettings;
     colorFunction?: string;
 }
+/**
+ * A stored colour setting as ColorSettings. Takes the older forms too: a bare
+ * colour (string or {light, dark}), and a mix of both that copied styles hold,
+ * {type, color, gradient, ..., light, dark} (a {light, dark} colour with the
+ * colour-setting defaults merged onto it). Its light and dark sides are the
+ * colour that was meant: they were drawn as transparent (read as an empty
+ * gradient), and saving the settings turned them into `color` (#FFFFFF).
+ */
+export declare const normalizeColorSettings: (value: any) => ColorSettings;
 export declare const colorRangeIncludes: (range: ColorRange, toCheck: ColorRange) => boolean;
 export declare const filterIncludingColorRanges: (ranges: Array<ColorRange> | ColorRangeSettings) => Array<ColorRange>;
 export declare const sortedColorRange: (ranges: Array<ColorRange>) => Array<ColorRange>;

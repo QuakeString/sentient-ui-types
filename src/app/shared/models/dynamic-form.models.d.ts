@@ -151,6 +151,18 @@ export declare const isInputFieldPropertyType: (type: FormPropertyType) => boole
 export declare const defaultFormProperties: (properties: FormProperty[]) => {
     [id: string]: any;
 };
+/**
+ * Saved values with every color_settings value as ColorSettings (a copy).
+ * A colour saved before a property became color_settings is a bare colour
+ * (string or {light, dark}); deep-merging the property's default ColorSettings
+ * onto it gave {type, color: default, gradient, ..., light, dark}, which drew
+ * transparent and lost the colour (normalizeColorSettings).
+ */
+export declare const normalizeColorSettingsValues: (properties: FormProperty[], value: {
+    [id: string]: any;
+}) => {
+    [id: string]: any;
+};
 export declare const defaultFormPropertyValue: (property: FormProperty) => any;
 export declare const propertyValid: (property: FormProperty) => boolean;
 export declare const defaultPropertyValue: (type: FormPropertyType) => any;

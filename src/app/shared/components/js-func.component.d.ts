@@ -126,6 +126,9 @@ export declare class JsFuncComponent implements OnInit, OnChanges, OnDestroy, Co
     editModules($event: Event, element: Element): void;
     private propagateValue;
     private updateByChangesPropName;
+    private isJavaScript;
+    /** Rule groups of `a` then `b` per state; null when neither has any. */
+    private mergeRules;
     private updateHighlightRules;
     private updateJsWorkerGlobals;
     /** The editor's state for the model: script, signature, error, context. */
