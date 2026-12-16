@@ -47,14 +47,32 @@ export declare abstract class BasicActionWidgetComponent implements OnInit, OnDe
     static ɵfac: i0.ɵɵFactoryDeclaration<BasicActionWidgetComponent, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<BasicActionWidgetComponent, never, never, { "ctx": { "alias": "ctx"; "required": false; }; "widgetTitlePanel": { "alias": "widgetTitlePanel"; "required": false; }; }, {}, never, never, true, never>;
 }
+/**
+ * Key names with dots (S7 tags like DB.FIELD) also as paths: data.DB.FIELD
+ * reads the same value as data['DB.FIELD']. The paths are not enumerable,
+ * so Object.keys and JSON still list the names only. A path whose first part
+ * is a name of its own (keys "A" and "A.B") is left out (say once); the
+ * bracket form works for it.
+ */
+export declare const withKeyPaths: (data: any) => any;
 export declare class DataToValueConverter<V> {
     private http;
     private settings;
     private valueType;
+    /** Shown when the converter function fails (instead of the raw data). */
+    private fallbackValue;
+    /** Told once per distinct error. */
+    private onConvertError?;
     private readonly dataToValueFunction$;
     private readonly compareToValue;
-    constructor(http: HttpClient, settings: DataToValueSettings, valueType: ValueType);
+    constructor(http: HttpClient, settings: DataToValueSettings, valueType: ValueType, 
+    /** Shown when the converter function fails (instead of the raw data). */
+    fallbackValue?: V, 
+    /** Told once per distinct error. */
+    onConvertError?: (message: string) => void);
     dataToValue(data: any): Observable<V>;
+    private lastError;
+    private reportError;
 }
 export declare abstract class ValueAction {
     protected ctx: WidgetContext;

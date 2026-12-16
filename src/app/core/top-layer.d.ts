@@ -15,3 +15,12 @@ export declare function topLayerHost(el: Element | null | undefined): HTMLElemen
  * dialog or a fullscreen widget. Safe to call more than once.
  */
 export declare function followTopLayerWithTooltipster($: any): void;
+/**
+ * Once Ace and its language tools are loaded: every editor's autocomplete
+ * list (and its doc tooltip) opens inside the top-layer element of that
+ * editor (see `topLayerHost`), so suggestions show in a popup dialog and in
+ * an editor expanded to fullscreen. The editor itself is asked, not the
+ * Angular component around it: fullscreen moves only the editor's frame
+ * into its own overlay. Safe to call more than once.
+ */
+export declare function followTopLayerWithAce(ace: any): void;

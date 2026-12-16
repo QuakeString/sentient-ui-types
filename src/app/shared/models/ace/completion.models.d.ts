@@ -20,6 +20,8 @@ export interface TbEditorCompletion {
     args?: FunctionArg[];
     return?: FunctionArgType;
     children?: TbEditorCompletions;
+    /** The text to insert instead of `parent.name`, e.g. `data['a.b']` for a name that isn't an identifier. */
+    insert?: string;
 }
 interface TbEditorAceCompletion extends Ace.SnippetCompletion {
     isTbEditorAceCompletion: true;
