@@ -72,6 +72,29 @@ export declare const getValueSourceNames: (source: GetValueSource) => {
     key: string;
     name: string;
 }[];
+/** A part of a key name that a value object can't hold without hiding a built-in member (data.x.toString). */
+export declare const isObjectMemberName: (part: string) => boolean;
+export interface ConverterArgs {
+    /** Extra argument names after `data`, in order. */
+    names: string[];
+    /** Their values for one `data`. */
+    values: (data: any) => any[];
+}
+/**
+ * Keys as arguments of a converter function, beside `data`: a key (or its
+ * alias) that is a plain name is an argument holding its value (pri_v_1); a
+ * name with dots gives its first part, an object down to the value
+ * (FURNACE_DB12.furnace.run). `single`: `data` is that one key's value itself;
+ * else `data` is {name: value}. Names that aren't identifiers, are reserved
+ * (`data`, `Math`, keywords, `extraReserved` such as module aliases) or clash
+ * are left out; data['name'] reads them.
+ */
+export declare const converterArgs: (names: string[], single: boolean, extraReserved?: string[]) => ConverterArgs;
+/** The names a Get value hands its converter, and whether `data` is one key's value (not {name: value}). */
+export declare const converterNames: (settings: GetValueSettings<any>) => {
+    names: string[];
+    single: boolean;
+};
 export interface GetValueSettings<V> extends ValueActionSettings, GetValueSource {
     action: GetValueAction;
     defaultValue: V;

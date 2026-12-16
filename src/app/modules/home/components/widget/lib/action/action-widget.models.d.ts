@@ -59,17 +59,29 @@ export declare class DataToValueConverter<V> {
     private http;
     private settings;
     private valueType;
-    /** Shown when the converter function fails (instead of the raw data). */
+    /** Shown when the converter function fails and there is no earlier result. */
     private fallbackValue;
-    /** Told once per distinct error. */
+    /** Told once per distinct error on the page. */
     private onConvertError?;
-    private readonly dataToValueFunction$;
+    /** The key names (or aliases) the function also gets as arguments; read on first use. */
+    private argNames?;
     private readonly compareToValue;
+    private compiled$;
+    private args;
+    /** The last value the function returned, kept on screen when a later call fails. */
+    private lastGood;
     constructor(http: HttpClient, settings: DataToValueSettings, valueType: ValueType, 
-    /** Shown when the converter function fails (instead of the raw data). */
+    /** Shown when the converter function fails and there is no earlier result. */
     fallbackValue?: V, 
-    /** Told once per distinct error. */
-    onConvertError?: (message: string) => void);
+    /** Told once per distinct error on the page. */
+    onConvertError?: (message: string) => void, 
+    /** The key names (or aliases) the function also gets as arguments; read on first use. */
+    argNames?: () => {
+        names: string[];
+        single: boolean;
+    });
+    /** Compiled once, with `data` and the keys' names as arguments. */
+    private compiledFunction;
     dataToValue(data: any): Observable<V>;
     private lastError;
     private reportError;
