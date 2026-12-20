@@ -161,6 +161,7 @@ export declare class EntityTableConfig<T extends BaseData<HasId>, P extends Page
     selectionEnabled: boolean;
     searchEnabled: boolean;
     addEnabled: boolean;
+    /** The header's add action as an outlined "+ Add <thing>" button (every table, for one look); false = an icon only. */
     addAsTextButton: boolean;
     entitiesDeleteEnabled: boolean;
     detailsPanelEnabled: boolean;
