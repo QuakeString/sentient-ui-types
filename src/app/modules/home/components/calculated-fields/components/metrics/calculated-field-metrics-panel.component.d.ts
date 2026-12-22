@@ -38,6 +38,14 @@ export declare class CalculatedFieldMetricsPanelComponent implements OnInit {
         defaultValue: import("@angular/forms").FormControl<any>;
     }>;
     entityFilter: EntityFilter;
+    /** What is typed in the argument name field, for the list below it. */
+    readonly keySearch: import("@angular/core").WritableSignal<string>;
+    private readonly argumentNames;
+    /** The arguments matching what is typed, best first; all of them while the
+     *  field holds an argument's full name (picked, or an existing metric). */
+    readonly filteredArguments: import("@angular/core").Signal<string[]>;
+    /** What to bold in the list: nothing while it shows every argument. */
+    readonly highlightSearch: import("@angular/core").Signal<string>;
     AggFunctions: AggFunction[];
     /** Computed functions, offered for the owner entity's own history (entity aggregation). */
     computedGroups: {
@@ -59,6 +67,9 @@ export declare class CalculatedFieldMetricsPanelComponent implements OnInit {
     private observeInputTypeChange;
     private validateFilter;
     private validateInputTypeFilter;
+    clearKey(): void;
+    /** Only an existing argument's name is accepted (the field takes typing). */
+    private knownArgument;
     private validateInputKey;
     onTestScript(scriptFunc: 'filter' | 'input.function'): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<CalculatedFieldMetricsPanelComponent, never>;

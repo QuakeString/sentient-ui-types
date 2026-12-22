@@ -22,7 +22,11 @@ export interface KeyMatch {
     /** Where the typed letters are in the name, for bold. */
     positions: number[];
 }
-/** How a key name matches what was typed (case ignored), or null. */
+/**
+ * How a key name matches what was typed (case ignored), or null. Words
+ * typed with spaces between them ("pri i", "holder e2") each have to match
+ * the name, in any order; the match is as good as the worst word's.
+ */
 export declare const matchKeyName: (query: string, name: string) => KeyMatch | null;
 /**
  * The items whose key name matches what was typed, best first (see
