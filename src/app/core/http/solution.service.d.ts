@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { RequestConfig } from '@core/http/http-utils';
-import { InstalledSolution, PackagePreflight, PackageSource, SolutionDraft, SolutionDraftInfo, SolutionItemSummary, SolutionItemType, SolutionJob, SolutionPreview, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
+import { InstalledSolution, PackagePreflight, PackageSource, SolutionAdded, SolutionDraft, SolutionDraftInfo, SolutionItemSummary, SolutionItemType, SolutionJob, SolutionPreview, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
 import * as i0 from "@angular/core";
 /** The Solution hub (`/api/solution…`): templates, drafts, installs, packages. */
 export declare class SolutionService {
@@ -91,6 +91,9 @@ export declare class SolutionService {
         state: 'edited' | 'deleted';
     }[]>;
     getInstalled(config?: RequestConfig): Observable<InstalledSolution[]>;
+    /** What was added to an installed solution since its install (machines, sensors): its uninstall removes the
+     *  assets and devices too, and only detaches the devices that existed before. */
+    addedSince(name: string, config?: RequestConfig): Observable<SolutionAdded>;
     uninstall(name: string, keep?: string[], config?: RequestConfig): Observable<any>;
     emulator(name: string, action: 'START' | 'STOP', config?: RequestConfig): Observable<any>;
     /** The package file of a template or an installed solution. */

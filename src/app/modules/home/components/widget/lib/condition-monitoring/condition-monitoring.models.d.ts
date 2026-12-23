@@ -748,6 +748,24 @@ export interface FreeSensor {
     lastActivityTs?: number | null;
     axisOrientation?: string | null;
 }
+/** A machine sensors can go on. */
+export interface PlacementMachine {
+    entityType: string;
+    id: string;
+    name: string;
+    machineType?: string | null;
+    usedMountPoints: string[];
+}
+/** Where sensors sit, and what one can be put on. */
+export interface SensorPlacements {
+    sensors: (FreeSensor & {
+        machine?: PlacementMachine | null;
+        position?: string | null;
+    })[];
+    /** Empty while Asset Health is not installed. */
+    plants: MachineArea[];
+    machines: PlacementMachine[];
+}
 export type ImportStatus = 'READY' | 'EXISTS' | 'PICK_TYPE' | 'ERROR';
 export interface ImportIssue {
     line: number;
@@ -933,6 +951,8 @@ export declare class ConditionMonitoringApi {
     }>;
     machineAreas(plantId: string): Observable<MachineArea[]>;
     freeSensors(textSearch?: string): Observable<FreeSensor[]>;
+    /** Where the sensors with these names sit. */
+    sensorPlacements(sensors: string[]): Observable<SensorPlacements>;
     /** Reads a CSV of machines and checks every row; creates nothing. */
     checkMachineImport(plantId: string, csv: string): Observable<ImportCheck>;
     machineImportTemplate(): Observable<string>;

@@ -1,5 +1,6 @@
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { AfterViewInit, ChangeDetectorRef, ElementRef, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { PageComponent } from '@shared/components/page.component';
@@ -55,6 +56,8 @@ export declare class HomeComponent extends PageComponent implements AfterViewIni
     showSearch: boolean;
     textSearch: import("@angular/forms").FormControl<string>;
     hideLoadingBar: boolean;
+    /** The top loading bar: page loads and widgets' first data, without the blink of a fast load. */
+    mainLoading$: Observable<boolean>;
     private destroy$;
     constructor(store: Store<AppState>, widgetFirstLoad: WidgetFirstLoadService, window: Window, activeComponentService: ActiveComponentService, fb: FormBuilder, router: Router, breakpointObserver: BreakpointObserver, dialog: MatDialog, licenseService: LicenseService, homeService: HomeService, elementRef: ElementRef<HTMLElement>, cd: ChangeDetectorRef, commandPalette: CommandPaletteService, ngZone: NgZone, sanitizer: DomSanitizer);
     /**

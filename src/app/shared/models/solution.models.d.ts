@@ -139,6 +139,13 @@ export interface SolutionJob {
     sections?: [string, number][];
     result?: any;
 }
+/** Names of what was added to an installed solution since its install. */
+export interface SolutionAdded {
+    assets: string[];
+    devices: string[];
+    /** Devices that existed before: an uninstall keeps them. */
+    attached: string[];
+}
 export interface InstalledSolution {
     name: string;
     description?: string;

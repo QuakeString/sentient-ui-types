@@ -8,7 +8,7 @@ import { AppState } from '@core/core.state';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityId } from '@shared/models/id/entity-id';
-import { Axis, BearingSearchRow, CreatedMachine, FreeSensor, MachineArea } from './condition-monitoring.models';
+import { Axis, BearingSearchRow, CreatedMachine, FreeSensor, MachineArea, PlacementMachine } from './condition-monitoring.models';
 import * as i0 from "@angular/core";
 /** A sensor the caller already knows (a sensor wizard that just made it). */
 export interface AddMachineSensor {
@@ -33,6 +33,16 @@ export interface AddMachineDialogData {
     };
     /** Sensors to start with. */
     sensors?: AddMachineSensor[];
+    /** For sensor wizards: the user picks one of these machines or adds a new one. */
+    machines?: PlacementMachine[];
+}
+/** The machine the sensors go on, when it exists already. */
+interface TargetMachine {
+    entityType: string;
+    id: string;
+    name: string;
+    machineType?: string | null;
+    usedMountPoints?: string[];
 }
 export interface AddMachineDialogResult {
     /** The new machine; absent when sensors were added to an existing one. */
@@ -76,6 +86,10 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     readonly orientations: string[];
     readonly singleAxes: Axis[];
     readonly assetType = EntityType.ASSET;
+    /** The machine that gets the sensors; null while a new one is added. */
+    readonly target: import("@angular/core").WritableSignal<TargetMachine>;
+    /** A sensor goes on a machine that exists, instead of a new one. */
+    readonly toExisting: import("@angular/core").WritableSignal<boolean>;
     readonly plantId: import("@angular/core").WritableSignal<string>;
     readonly name: import("@angular/core").WritableSignal<string>;
     readonly areas: import("@angular/core").WritableSignal<MachineArea[]>;
@@ -104,6 +118,8 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     /** Any edit: closing asks first, and an old error goes away. */
     edited(): void;
     setPlant(value: string | EntityId | null): void;
+    setExisting(existing: boolean): void;
+    setTarget(id: string): void;
     setName(name: string): void;
     setType(type: string): void;
     addRow(): void;

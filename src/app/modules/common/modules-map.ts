@@ -213,6 +213,7 @@ import * as CssUnitSelectComponent from '@home/components/widget/lib/settings/co
 import * as WidgetActionsPanelComponent from '@home/components/widget/config/basic/common/widget-actions-panel.component';
 import * as FontSettingsComponent from '@home/components/widget/lib/settings/common/font-settings.component';
 import * as ColorSettingsComponent from '@home/components/widget/lib/settings/common/color-settings.component';
+import * as AddMachineDialogComponent from '@home/components/widget/lib/condition-monitoring/add-machine-dialog.component';
 import * as DisplayColumnsPanelComponent from '@home/components/widget/lib/display-columns-panel.component';
 import * as AlarmDetailsDialogComponent from '@home/components/alarm/alarm-details-dialog.component';
 import * as AlarmAssigneePanelComponent from '@home/components/alarm/alarm-assignee-panel.component';
@@ -574,6 +575,7 @@ class ModulesMap implements IModulesMap {
     '@home/components/alarm/alarm-comment-dialog.component': AlarmCommentDialogComponent,
     '@home/components/alarm/alarm-assignee-panel.component': AlarmAssigneePanelComponent,
     '@home/components/alarm/alarm-details-dialog.component': AlarmDetailsDialogComponent,
+    '@home/components/widget/lib/condition-monitoring/add-machine-dialog.component': AddMachineDialogComponent,
     '@home/components/widget/lib/display-columns-panel.component': DisplayColumnsPanelComponent,
     '@home/components/widget/config/datasources.component': DatasourceComponent,
     '@home/components/widget/config/basic/common/data-keys-panel.component': DataKeysPanelComponent,
