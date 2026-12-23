@@ -7,6 +7,8 @@ export interface FleetWidgetSettings {
     kind: 'fleetHeatmap' | 'faultSunburst' | 'fleetSummary' | 'attention';
     /** Dashboard state a machine opens (empty = none). */
     targetState: string;
+    /** Dashboard state with the machine's setup ("setup" when empty). */
+    setupState?: string;
     /** Refresh period, seconds (0 = only on load). */
     refreshSeconds: number;
     /** Heatmap colour: health score, risk, or remaining life. */
@@ -40,6 +42,14 @@ declare abstract class FleetWidgetBase extends CmChartBase implements OnInit {
     protected render(): void;
     get canOpen(): boolean;
     open(m: FleetMachine): void;
+    /** The machine's Setup page; the machine itself on a dashboard without one. */
+    openSetup(m: Pick<FleetMachine, 'entityType' | 'id' | 'name' | 'label'>): void;
+    /** Not set up and without health: "Not configured". */
+    pending(m: FleetMachine): boolean;
+    /** "Missing: Machine class, Bearings, Sensor at Motor DE". */
+    missingText(m: FleetMachine): string;
+    /** Opens a dashboard state on the machine; whether the dashboard has it. */
+    private goTo;
     group(m: FleetMachine): string;
     static ɵfac: i0.ɵɵFactoryDeclaration<FleetWidgetBase, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<FleetWidgetBase, never, never, {}, {}, never, never, true, never>;
@@ -62,9 +72,22 @@ export declare class FleetHeatmapWidgetComponent extends FleetWidgetBase impleme
         findings: number;
         openWorkOrders: number;
     };
+    /** The user may create assets: the card offers to add machines. */
+    readonly canAdd: import("@angular/core").WritableSignal<boolean>;
+    /** The user may change a machine's setup. */
+    readonly canSetUp: import("@angular/core").WritableSignal<boolean>;
+    private readonly dialog;
+    private readonly permissions;
+    private readonly store;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
     ngOnInit(): void;
+    /** The plant this card shows, when it shows one. */
+    private get plant();
+    addMachine(): void;
+    importMachines(): void;
+    downloadTemplate(): void;
+    private notify;
     protected trendDays(): number | null;
     /** The label over the tile's big value in the current view. */
     get valueLabel(): string;
@@ -183,6 +206,8 @@ interface AttentionItem {
     detail: string;
     machine?: FleetMachine;
     action?: string;
+    /** The action opens the machine's setup, not the machine. */
+    setup?: boolean;
     /** The finding has no work order yet: offer to raise one. */
     finding?: FleetFinding;
 }
@@ -190,7 +215,7 @@ interface AttentionItem {
  *  where, since when and the next click; quiet one-line "all fine" otherwise.
  *  Machines at medium risk or worse, offline sensors, overdue work orders,
  *  and machines that cannot be diagnosed yet (setup unfinished). */
-export declare class AttentionWidgetComponent extends FleetWidgetBase {
+export declare class AttentionWidgetComponent extends FleetWidgetBase implements OnInit {
     items: AttentionItem[];
     /** Machines with nothing to report. */
     fine: number;

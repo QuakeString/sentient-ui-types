@@ -49,7 +49,7 @@ declare abstract class FleetOverviewBase extends CmChartBase implements OnInit {
 /** One headline number about the machines under the widget's entity: fleet
  *  health, machines at risk, open findings, open work orders or sensors
  *  online. Put several side by side; a click goes to the card's target. */
-export declare class FleetKpiWidgetComponent extends FleetOverviewBase {
+export declare class FleetKpiWidgetComponent extends FleetOverviewBase implements OnInit {
     label: string;
     value: string;
     suffix: string;
@@ -58,6 +58,7 @@ export declare class FleetKpiWidgetComponent extends FleetOverviewBase {
     noteColor: string | null;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
+    ngOnInit(): void;
     go(target: string | undefined): void;
     protected onData(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<FleetKpiWidgetComponent, never>;

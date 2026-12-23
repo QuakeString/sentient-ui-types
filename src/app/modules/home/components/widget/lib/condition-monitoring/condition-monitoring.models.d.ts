@@ -3,10 +3,13 @@
  *  limits editor). The backend lives in `api/src/controllers/machine.rs`
  *  and `analytics_waveform.rs`. */
 import { HttpClient } from '@angular/common/http';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable, Subject } from 'rxjs';
 import { EntityId } from '@shared/models/id/entity-id';
 import { WidgetContext } from '@home/models/widget-component.models';
 export declare const MACHINE_MODEL_ATTRIBUTE = "machineModel";
+/** The setup of a machine taken out of monitoring. */
+export declare const REMOVED_MODEL_ATTRIBUTE = "machineModelRemoved";
 export declare const LIMITS_ATTRIBUTE = "limits";
 /** Photos of the machine: `[{link, title, caption, ts}]`, images in the image library. */
 export declare const MACHINE_PHOTOS_ATTRIBUTE = "machinePhotos";
@@ -621,6 +624,17 @@ export interface FleetFinding {
         team?: string;
     } | null;
 }
+/** Steps of a machine setup, in the Setup page's order. */
+export type SetupStep = 'type' | 'speed' | 'class' | 'bearings' | 'sensors';
+export interface SetupStatus {
+    configured: boolean;
+    done: number;
+    total: number;
+    /** Steps still open. */
+    missing: SetupStep[];
+    /** Positions that wait for their sensor ("Motor DE"). */
+    openPositions: string[];
+}
 export interface FleetMachine {
     entityType: 'ASSET' | 'DEVICE';
     id: string;
@@ -631,6 +645,8 @@ export interface FleetMachine {
         id: string;
         name: string;
     }[];
+    /** How far the machine's setup is. */
+    setup?: SetupStatus;
     health: {
         [key: string]: any;
     };
@@ -659,6 +675,101 @@ export interface OverviewMachine extends FleetMachine {
         createdTime: number;
     }[];
     workOrdersClosed: number;
+}
+/** A machine whose setup is not finished and that has no health yet: it shows
+ *  as "Not configured" and stays out of the fleet figures. */
+export declare const notConfigured: (m: FleetMachine) => boolean;
+/** Set up, but no health came in yet. */
+export declare const awaitingData: (m: FleetMachine) => boolean;
+/** Machines the fleet figures count: those that have had data. */
+export declare const withHealth: <T extends FleetMachine>(machines: T[]) => T[];
+/** What a setup still needs, in words: "Machine class, Bearings, Sensor at Motor DE". */
+export declare const setupMissingText: (translate: TranslateService, setup?: SetupStatus) => string;
+/** One sensor to put on a machine: a device that exists, a new one, or
+ *  neither (the position waits for its sensor). */
+export interface MachineSensorInput {
+    deviceId?: string;
+    newDeviceName?: string;
+    /** Device profile of a new sensor (default "Vibration sensor"). */
+    deviceType?: string;
+    /** Standard mount point id or a custom location. */
+    mountPoint?: string;
+    /** Name of the position. */
+    name?: string;
+    /** Machine axes the sensor's X, Y and Z face, e.g. "VHA". */
+    axisOrientation?: string;
+    /** The one axis of a single-axis sensor. */
+    axis?: Axis;
+}
+export interface NewMachine {
+    name: string;
+    areaId?: string;
+    /** Created under the plant when it has no area of this name. */
+    areaName?: string;
+    machineType: string;
+    rpm: number;
+    powerKw?: number;
+    /** Designation of the drive-end bearing. */
+    bearing?: string;
+    zonePreset?: string;
+    sensors: MachineSensorInput[];
+}
+export interface PlacedSensor {
+    deviceId?: string | null;
+    deviceName?: string | null;
+    created: boolean;
+    mountPoint: string;
+    position: string;
+}
+export interface MachineArea {
+    id: string;
+    name: string;
+    /** Names from the plant's child down, "Line 2 / Screening". */
+    path: string;
+}
+export interface CreatedMachine {
+    entityType: 'ASSET';
+    id: string;
+    name: string;
+    area?: MachineArea | null;
+    areaCreated: boolean;
+    /** The machine was taken out before and is monitored again. */
+    restored: boolean;
+    sensors: PlacedSensor[];
+    setup: SetupStatus;
+}
+/** A sensor that sits on no machine. */
+export interface FreeSensor {
+    id: string;
+    name: string;
+    label?: string | null;
+    type: string;
+    active: boolean;
+    lastActivityTs?: number | null;
+    axisOrientation?: string | null;
+}
+export type ImportStatus = 'READY' | 'EXISTS' | 'PICK_TYPE' | 'ERROR';
+export interface ImportIssue {
+    line: number;
+    /** Text under condition-monitoring.import-issue. */
+    code: string;
+    value: string;
+    other?: string;
+    blocking: boolean;
+}
+export interface ImportMachine {
+    lines: number[];
+    status: ImportStatus;
+    machine: NewMachine;
+    typeText: string;
+    typeSuggestions: string[];
+    newArea: boolean;
+    restored: boolean;
+    issues: ImportIssue[];
+}
+export interface ImportCheck {
+    rows: number;
+    machines: ImportMachine[];
 }
 export interface FleetOverview {
     days: number;
@@ -809,6 +920,22 @@ export declare class ConditionMonitoringApi {
     /** The same, shared by the widgets of one page: the KPI cards, the trend
      *  and the open work orders ask once per refresh, not once each. */
     overviewShared(root?: EntityId | null, days?: number, maxAgeMs?: number): Observable<FleetOverview>;
+    /** Adds a machine with its sensors under a plant. */
+    createMachine(plantId: string, machine: NewMachine): Observable<CreatedMachine>;
+    /** Puts sensors on a machine that exists. */
+    addMachineSensors(machine: EntityId, sensors: MachineSensorInput[]): Observable<{
+        sensors: PlacedSensor[];
+        setup: SetupStatus;
+    }>;
+    /** Takes a machine out of monitoring; its sensors become free. */
+    removeMachine(machine: EntityId, deleteAsset: boolean): Observable<{
+        freeSensors: string[];
+    }>;
+    machineAreas(plantId: string): Observable<MachineArea[]>;
+    freeSensors(textSearch?: string): Observable<FreeSensor[]>;
+    /** Reads a CSV of machines and checks every row; creates nothing. */
+    checkMachineImport(plantId: string, csv: string): Observable<ImportCheck>;
+    machineImportTemplate(): Observable<string>;
     historyCsv(entity: EntityId, fromTs: number, toTs: number): Observable<string>;
     historyFile(entity: EntityId, fromTs: number, toTs: number, format: 'pdf' | 'xlsx'): Observable<Blob>;
     workOrders(params: {
@@ -877,3 +1004,14 @@ export interface SpectrumFocus {
 export declare const spectrumFocus$: Subject<SpectrumFocus>;
 /** Ask the findings and work orders card on the page to show a work order. */
 export declare const workOrderFocus$: Subject<string>;
+/** Machines were added or taken out: the fleet widgets on the page load again. */
+export declare const fleetChanged$: Subject<void>;
+/** A machine's setup was saved by one of the cards on the page: the others
+ *  that hold a copy of it take this one (attributes are written in batches,
+ *  so reading back at once can still give the old setup). */
+export declare const machineModelSaved$: Subject<{
+    entityId: string;
+    by: object;
+    model: MachineModel;
+}>;
+export declare const notifyFleetChanged: () => void;

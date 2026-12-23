@@ -9,37 +9,6 @@ import { EntityType } from '@shared/models/entity-type.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { Axis, BearingMultipliers, BearingSearchRow, LibraryBearing, KinematicsResult, MachinePhoto, CustomFeature, MachineModel, MeasurementPoint, MissingField, PassElement, ZonePreset } from './condition-monitoring.models';
 import * as i0 from "@angular/core";
-export declare const MACHINE_TYPES: string[];
-export declare const MACHINE_ROLES: string[];
-export declare const FOUNDATIONS: string[];
-export declare const MOUNTINGS: string[];
-export declare const ORIENTATIONS: string[];
-export declare const ROTOR_SUPPORTS: string[];
-export declare const STAGE_TYPES: string[];
-export declare const TRAIN_TYPES: string[];
-export declare const LUBRICATIONS: string[];
-export declare const COUPLINGS: string[];
-/** Counted parts that pass once per element per turn (marked as count × shaft speed). */
-export declare const PASS_ELEMENTS: string[];
-/** Which machine axes a sensor's X, Y and Z face (H horizontal, V vertical, A axial). */
-export declare const AXIS_ORIENTATIONS: string[];
-/** Device attribute holding the orientation; uploads of vib_x/y/z are stored under vib_h/v/a. */
-export declare const AXIS_ORIENTATION_ATTRIBUTE = "axisOrientation";
-/** The vibration standard a machine's power and support point to (as the server suggests it). */
-export declare const suggestedZonePreset: (kw: number, foundation: string, mounting: string) => string | null;
-/** Standard sensor locations offered in the pickers; "others" takes a custom name. */
-export declare const MOUNT_POINTS: string[];
-export declare const isStandardMountPoint: (v: string) => boolean;
-export declare const AXES: Axis[];
-export declare const AXIS_KEY: {
-    [a in Axis]: string;
-};
-/** The vibration pipeline's standard keys of an axis. */
-export declare const axisKeys: (a: Axis) => {
-    spectrumKey: string;
-    envelopeKey: string;
-    overallKey: string;
-};
 /** Machine setup form: what the machine is (type, speed, class), its
  *  moving parts (bearings, gears, vanes, belt) and where its sensors sit.
  *  Saves the `machineModel` server attribute that the diagnosis reads, and
@@ -86,6 +55,12 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     photoBusy: boolean;
     saving: boolean;
     loaded: boolean;
+    /** The machine is listed on the Overview, so it can be taken out. */
+    readonly monitored: import("@angular/core").WritableSignal<boolean>;
+    readonly canSetUp: import("@angular/core").WritableSignal<boolean>;
+    readonly canDelete: import("@angular/core").WritableSignal<boolean>;
+    private readonly dialog;
+    private readonly permissions;
     /** The tenant's own bearings (maker data), shown under the bearings. */
     library: {
         bearing: LibraryBearing;
@@ -100,8 +75,17 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     private destroy$;
     constructor(widgetComponent: WidgetComponent, fb: FormBuilder, store: Store<AppState>, cd: ChangeDetectorRef);
     ngOnInit(): void;
+    private get machineName();
+    /** Sensors of the stored setup, each once. */
+    private get storedSensors();
+    /** Several sensors in one go. They are saved at once, so unsaved changes
+     *  have to be saved first (the button waits for that). */
+    addSensors(): void;
+    removeFromMonitoring(): void;
     /** Reads the stored setup (and photos) into the form. */
     load(): void;
+    /** Puts a stored setup into the form. */
+    private show;
     ngOnDestroy(): void;
     onDataUpdated(): void;
     get shafts(): FormArray;

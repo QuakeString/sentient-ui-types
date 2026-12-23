@@ -49,6 +49,8 @@ export declare class CommissioningWidgetComponent implements OnInit, OnDestroy {
     private destroy$;
     constructor(widgetComponent: WidgetComponent, store: Store<AppState>, cd: ChangeDetectorRef);
     ngOnInit(): void;
+    /** Where a point sits in a list that may have changed since; -1: gone. */
+    private indexOf;
     ngOnDestroy(): void;
     onDataUpdated(): void;
     get points(): MeasurementPoint[];
@@ -60,6 +62,8 @@ export declare class CommissioningWidgetComponent implements OnInit, OnDestroy {
     record(): Promise<void>;
     stopRecording(): Promise<void>;
     save(): void;
+    /** `stored` with the point as entered here, in its place or added. */
+    private withPoint;
     static ɵfac: i0.ɵɵFactoryDeclaration<CommissioningWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<CommissioningWidgetComponent, "st-commissioning-widget", never, { "ctx": { "alias": "ctx"; "required": false; }; }, {}, never, never, false, never>;
 }
