@@ -12,6 +12,12 @@ export declare const searchWords: (text: string) => string[];
 export declare const wordMatches: (query: string, word: string) => boolean;
 /** Whether every typed word matches some word of the text. */
 export declare const textMatches: (queryWords: string[], textWords: string[]) => boolean;
+/**
+ * Which of `texts` (as words) match what was typed: those that have it as it
+ * is typed, and only when none does those that match with a typing error. So
+ * "pump 001" does not bring up pump 101, and "boler" still finds the boiler.
+ */
+export declare const exactFirst: (query: string, texts: () => string[][]) => (words: string[]) => boolean;
 export interface KeyMatch {
     /** Lower is better: 0 the same name, 1 the name starts with what was
      *  typed, 2 a word of the name starts with it (after _ - . / : or a space,

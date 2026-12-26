@@ -1,13 +1,10 @@
 import { ChangeDetectorRef, OnDestroy, OnInit } from '@angular/core';
 import { WidgetContext } from '@home/models/widget-component.models';
 import { WidgetComponent } from '@home/components/widget/widget.component';
-import { FormBuilder, FormGroup } from '@angular/forms';
 import { SensorHealth, SensorHealthState } from './condition-monitoring.models';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import * as i0 from "@angular/core";
-/** Shared attribute the sensor reads its capture settings from (and reports back as a client attribute). */
-export declare const SENSOR_CONFIG_ATTRIBUTE = "sensorConfig";
 export interface SensorHealthWidgetSettings {
     kind: 'sensorHealth';
     refreshSeconds: number;
@@ -15,6 +12,12 @@ export interface SensorHealthWidgetSettings {
     compact?: boolean;
     /** Dashboard state with a sensor's readings and limits (opened per sensor). */
     sensorState?: string;
+    /** 'page': one sensor's page, with its name as the heading (Sensor page). */
+    layout?: 'page';
+    /** The page of the machine a sensor sits on (page layout). */
+    targetState?: string;
+    /** Compact: the details are open at first. */
+    showDetails?: boolean;
 }
 export declare const sensorHealthDefaultSettings: SensorHealthWidgetSettings;
 interface SensorRow {
@@ -30,45 +33,20 @@ interface SensorRow {
 export declare class SensorHealthWidgetComponent implements OnInit, OnDestroy {
     widgetComponent: WidgetComponent;
     private cd;
-    private fb;
     private store;
     ctx: WidgetContext;
     settings: SensorHealthWidgetSettings;
     rows: SensorRow[];
     loading: boolean;
     error: string;
-    /** Sensor whose capture settings are being edited. */
-    editing: string | null;
-    configForm: FormGroup;
-    saving: boolean;
-    readonly fmaxOptions: number[];
-    readonly linesOptions: number[];
-    /** Spectrum capture interval, min: 5 and 15 for commissioning, then every 30 min up to 24 h. */
-    readonly intervalOptions: number[];
-    readonly baudOptions: number[];
-    private storedConfig;
     /** Sensor a command is being sent to. */
     commandBusy: string | null;
-    /** The sensor reports its settings under its own names (Fmax, LOR…): send them that way too. */
-    private standardNames;
-    private wasFullscreen;
+    private readonly dialog;
     private api;
     private destroy$;
-    /** "1 h 30 min" for 90. */
-    intervalLabel(m: number): string;
-    constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef, fb: FormBuilder, store: Store<AppState>);
-    /** Opens the capture settings of one sensor (what was last sent to it). */
+    constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef, store: Store<AppState>);
+    /** Opens the capture settings of one sensor. */
     editSettings(r: SensorRow): void;
-    closeSettings(): void;
-    /** Capture length (s) and spectrum resolution (Hz) of the settings on screen. */
-    get captureInfo(): {
-        seconds: number;
-        resolution: number;
-        sampleRate: number;
-        samples: number;
-    } | null;
-    /** Sends the settings to the sensor (shared attribute); the settings check then follows what it reports. */
-    saveSettings(r: SensorRow): void;
     /** The sensor's identity (hardware, network) as label/value rows. */
     deviceInfo(h: SensorHealth): {
         key: string;
@@ -76,8 +54,32 @@ export declare class SensorHealthWidgetComponent implements OnInit, OnDestroy {
     }[];
     /** Sends a command to the sensor (one-way RPC, queued while it is offline). */
     sendCommand(r: SensorRow, command: 'reboot' | 'syncTime'): void;
-    private nearest;
     ngOnInit(): void;
+    /** The machine this sensor sits on, with its area. */
+    readonly machine: import("@angular/core").WritableSignal<{
+        entityType: string;
+        id: string;
+        name: string;
+        area: string;
+    }>;
+    /** The machine's first finding, for the page of its sensor. */
+    readonly finding: import("@angular/core").WritableSignal<{
+        text: string;
+        order: string;
+        color: string;
+    }>;
+    private live;
+    private readonly permissions;
+    get canWrite(): boolean;
+    get canCommand(): boolean;
+    get hasMachinePage(): boolean;
+    openMachine(): void;
+    private loadMachine;
+    /** The signals a sensor reports: Wi-Fi and Bluetooth, or the one it has. */
+    signals(h: SensorHealth): {
+        label: string;
+        v: SensorHealth['rssi'];
+    }[];
     ngOnDestroy(): void;
     onDataUpdated(): void;
     stateColor(s?: SensorHealthState): string;
@@ -85,6 +87,7 @@ export declare class SensorHealthWidgetComponent implements OnInit, OnDestroy {
     /** Opens a sensor's own page (its readings and limits). */
     openSensor(r: SensorRow): void;
     /** Compact mode: the sensor rows shown. */
+    /** Details shown at once, by the widget's settings or the button. */
     detailsOpen: boolean;
     /** "Sensors OK", or how many need a look, for the summary line. */
     get summaryState(): SensorHealthState;

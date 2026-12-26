@@ -17,10 +17,16 @@ export interface ScoreCardWidgetSettings {
     layout?: 'card' | 'summary';
     /** Diagnosis panel: a table of the bearings, H/V/A side by side, with the point cards on demand. */
     bearingsTable?: boolean;
+    /** Diagnosis panel: only these parts of it, each part a card of its own (empty = everything in one card). */
+    part?: '' | 'bearings' | 'life' | 'phase';
+    /** Pages of the dashboard with the vibration charts, the bearings and the work orders, when they are not on this one. */
+    chartState?: string;
+    bearingState?: string;
+    workState?: string;
 }
 export declare const scoreCardDefaultSettings: ScoreCardWidgetSettings;
 /** Shared loading and navigation of the score card and diagnosis panel. */
-declare abstract class DiagnosisWidgetBase implements OnInit, OnDestroy {
+export declare abstract class DiagnosisWidgetBase implements OnInit, OnDestroy {
     widgetComponent: WidgetComponent;
     protected cd: ChangeDetectorRef;
     ctx: WidgetContext;
@@ -31,6 +37,8 @@ declare abstract class DiagnosisWidgetBase implements OnInit, OnDestroy {
     protected destroy$: Subject<void>;
     protected api: ConditionMonitoringApi;
     protected entity: EntityId | null;
+    private live;
+    protected readonly host: HTMLElement;
     protected constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected abstract scopeName(): string;
     ngOnInit(): void;
@@ -41,6 +49,12 @@ declare abstract class DiagnosisWidgetBase implements OnInit, OnDestroy {
     scoreColor(score: number): string;
     /** How long a finding has stood ("3 d", "today"), from its alarm. */
     since(label: string): string;
+    /** Where a point sits, without its axis: "Motor DE". */
+    locationOf(p: MeasurementPoint): string;
+    /** The place as the user named it ("Fan DE"), else its standard name. */
+    placeName(p: MeasurementPoint): string;
+    /** The place's own fault, or one that is only noticed there ("strongest at …", "heard from …"). */
+    secondary(label: string): boolean;
     canOpenSetup(r?: DiagnosisResult): boolean;
     openSetup(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<DiagnosisWidgetBase, never>;
@@ -88,6 +102,7 @@ export declare class ScoreCardWidgetComponent extends DiagnosisWidgetBase {
     /** The first sentence of the top finding's recommendation. */
     get nextStep(): string;
     showWorkOrder(): void;
+    private goToOrder;
     createWorkOrder(): void;
     /** Days until a limit, rounded; null when not estimated. */
     days(ms?: number): number | null;
@@ -103,6 +118,8 @@ export declare class ScoreCardWidgetComponent extends DiagnosisWidgetBase {
 export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
     readonly evidenceColumns: string[];
     readonly phaseColumns: string[];
+    /** Phase as a card of its own: the differences behind the sentences. */
+    pairsOpen: boolean;
     expanded: Set<string>;
     /** Trend of each point's overall level over the last 30 days, by point index. */
     trends: Map<number, PointTrend>;
@@ -111,31 +128,54 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
      *  other readings (acceleration, temperature, sound) and custom features. */
     featureRows: {
         label: string;
+        measure: string;
         rul?: KeyRul;
         trend?: PointTrend['trend'];
     }[];
     readonly featureColumns: string[];
+    /** Remaining life as a card of its own: one kind of reading at a time. */
+    measure: string;
+    private measurePicked;
     private rulRows;
     private trendRows;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
+    ngOnInit(): void;
+    /** The card shows this part of the diagnosis. */
+    shows(part: 'bearings' | 'life' | 'phase'): boolean;
     protected onDiagnosis(_d: MachineDiagnosis): void;
     /** A remaining-life cell: "12 d", "now" past the limit, a word when it cannot be told. */
     rulCell(r: KeyRul | undefined, level: 'warning' | 'critical'): string;
     /** "Motor DE · Temperature": where, then what. */
     featureLabel(point: string | undefined, key: string): string;
     private buildFeatureRows;
+    /** The latest reading with its unit. */
+    nowCell(r: {
+        measure: string;
+        rul?: KeyRul;
+        trend?: PointTrend['trend'];
+    }): string;
+    /** Kinds of readings there are rows for, in a fixed order. */
+    get measures(): string[];
+    get shownFeatures(): {
+        label: string;
+        measure: string;
+        rul?: KeyRul;
+        trend?: PointTrend["trend"];
+    }[];
+    setMeasure(m: string): void;
     /** Days until a limit, rounded; null when not estimated. */
     days(ms?: number): number | null;
     trendIcon(dir: string): string;
     /** Bearing locations whose point cards are open under the bearings table. */
     openGroups: Set<string>;
-    /** Where a point sits, without its axis: "Motor DE". */
-    locationOf(p: MeasurementPoint): string;
+    /** Changes when a location is opened or closed. */
+    get openedGroups(): string;
     /** One row per bearing location: H, V and A side by side, the trend of the
      *  worst axis and the findings there. */
     get bearingRows(): {
         key: string;
+        label: string;
         cells: {
             [a: string]: {
                 value: number | null;
@@ -146,10 +186,12 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
         findings: {
             label: string;
             risk: string;
+            secondary: boolean;
         }[];
         trend: number | null;
         state: string;
         worst: number;
+        health: number | null;
     }[];
     toggleGroup(key: string): void;
     zoneOf(z: string | null): string;
@@ -165,4 +207,3 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
     static ɵfac: i0.ɵɵFactoryDeclaration<DiagnosisPanelWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<DiagnosisPanelWidgetComponent, "st-diagnosis-panel-widget", never, {}, {}, never, never, false, never>;
 }
-export {};

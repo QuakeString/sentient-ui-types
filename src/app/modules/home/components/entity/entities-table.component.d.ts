@@ -7,9 +7,11 @@ import { PageLink } from '@shared/models/page/page-link';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
-import { EntitiesDataSource } from '@home/models/datasource/entity-datasource';
+import { EntitiesDataSource, EntitiesFetchFunction } from '@home/models/datasource/entity-datasource';
+import { Observable } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { BaseData, HasId } from '@shared/models/base-data';
+import { PageData } from '@shared/models/page/page-data';
 import { ActivatedRoute, QueryParamsHandling, Router } from '@angular/router';
 import { CellActionDescriptor, CellActionDescriptorType, EntityActionTableColumn, EntityColumn, EntityTableColumn, EntityTableConfig, GroupActionDescriptor, HeaderActionDescriptor } from '@home/models/entity/entities-table-config.models';
 import { EntityTypeTranslation } from '@shared/models/entity-type.models';
@@ -88,6 +90,12 @@ export declare class EntitiesTableComponent extends PageComponent implements IEn
     clearSelection(): void;
     exportEntities($event: Event, entities: Array<BaseData<HasId>>): void;
     updateData(closeDetails?: boolean, reloadEntity?: boolean, silent?: boolean): void;
+    /**
+     * Reads the page on screen again without showing it as loading; see
+     * EntitiesDataSource.refreshEntities. Completes when that is done.
+     */
+    refreshData(fetchFunction: EntitiesFetchFunction<BaseData<HasId>, PageLink>): Observable<PageData<BaseData<HasId>>>;
+    private updatePageLink;
     private dataLoaded;
     /**
      * `?openId=<id>`: open that row (its editor or details) once it has loaded,

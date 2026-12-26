@@ -25,6 +25,8 @@ export declare class PermissionService {
     loadPermissions(): Observable<void>;
     hasPermission(resource: string, operation: string): boolean;
     hasAnyPermission(resource: string): boolean;
+    /** Allowed everywhere, or in at least one group: the server then checks the entity itself. */
+    hasPermissionSomewhere(resource: string, operation: string): boolean;
     hasGroupPermission(groupId: string, resource: string, operation: string): boolean;
     invalidate(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<PermissionService, never>;

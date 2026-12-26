@@ -156,6 +156,10 @@ export declare class RecipeTableWidgetComponent implements OnInit, AfterViewInit
     onSort(s: Sort): void;
     onPage(e: PageEvent): void;
     isExpanded(row: RecipeData): boolean;
+    /** Changes when an open row shows something else: its fields once they are
+     *  loaded, the edit form or the values again. */
+    contentOf(row: RecipeData): string;
+    private discardEdit;
     isEditing(row: RecipeData): boolean;
     /** Toggle row expansion. Editing a collapsed row implicitly expands. */
     toggleExpand(row: RecipeData): void;

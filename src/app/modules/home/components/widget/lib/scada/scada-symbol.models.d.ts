@@ -214,6 +214,8 @@ export declare class ScadaSymbolObject {
     private valueActions;
     private valueSetters;
     private stateValueSubjects;
+    /** Set when the owner supplies the values itself (see bindValues). */
+    private boundValues;
     private valueProcessor;
     private readonly shapeResize$;
     /** The root element's content box as the ResizeObserver last reported it. */
@@ -237,6 +239,13 @@ export declare class ScadaSymbolObject {
         flipHorizontal?: boolean;
         flipVertical?: boolean;
     }, deviceState?: ScadaDeviceStateSettings);
+    /** Drives the symbol from values its owner already has (a card that draws
+     *  the symbol) instead of the symbol's own Get value settings. The first
+     *  call must come right after the constructor: it also switches the symbol's
+     *  own subscriptions and write actions off. Unknown ids are ignored. */
+    bindValues(values: {
+        [behaviorId: string]: any;
+    }): void;
     destroy(): void;
     private prepareSvgShape;
     private hasBox;

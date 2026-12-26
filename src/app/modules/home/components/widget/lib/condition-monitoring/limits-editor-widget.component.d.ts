@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, OnDestroy, OnInit } from '@angular/core';
+import { ZoneLimits } from './zone-limits.component';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { WidgetContext } from '@home/models/widget-component.models';
@@ -16,6 +17,8 @@ export interface LimitsEditorWidgetSettings {
     days: number;
     /** Where the limits are stored; shared attributes also reach the device. */
     scope: 'SHARED_SCOPE' | 'SERVER_SCOPE';
+    /** The latest readings against their limits; the limits are edited on request (Sensor page). */
+    readings?: boolean;
 }
 export declare const limitsEditorDefaultSettings: LimitsEditorWidgetSettings;
 interface LimitRow {
@@ -25,6 +28,26 @@ interface LimitRow {
     warning: number | null;
     critical: number | null;
     suggestion?: LimitSuggestion;
+}
+/** A reading as the card shows it. */
+interface ReadingView {
+    text: string;
+    unit: string;
+    state: 'ok' | 'warning' | 'critical' | 'none';
+    /** The limits it is judged by. */
+    limits: {
+        operational?: number;
+        warning?: number;
+        critical?: number;
+    };
+    /** Where they come from when the sensor has none of its own. */
+    given: string;
+    /** Positions on the bar, %; null without a reading or a limit. */
+    bar: {
+        at: number;
+        warning: number | null;
+        critical: number | null;
+    } | null;
 }
 /** Limits editor with the threshold assistant: per key, the stored warning
  *  and critical limits next to limits suggested from the key's own history
@@ -44,23 +67,54 @@ export declare class LimitsEditorWidgetComponent implements OnInit, OnDestroy {
     readonly trackKey: (_: number, r: LimitRow) => string;
     zonePresets: ZonePreset[];
     zonePreset: string;
+    readonly zoneLimits: import("@angular/core").WritableSignal<ZoneLimits>;
     days: number;
     loadingSuggestions: boolean;
     saving: boolean;
     dirty: boolean;
     /** Also write the limits to the sensor under its own threshold names (devices only). */
     pushToSensor: boolean;
+    readonly fields: readonly ["operational", "warning", "critical"];
+    readonly editing: import("@angular/core").WritableSignal<boolean>;
+    /** Where zones C and D of the machine class begin, mm/s: what a velocity limit should not be above. */
+    private readonly classLimits;
+    /** Suggestions Accept all did not take. */
+    readonly leftOut: import("@angular/core").WritableSignal<number>;
+    /** What the monitor judges by where the sensor has no limits of its own, by key. */
+    private readonly machineLimits;
+    private readonly permissions;
+    private readonly host;
+    private stopAsking;
     private api;
     private destroy$;
     constructor(widgetComponent: WidgetComponent, store: Store<AppState>, cd: ChangeDetectorRef);
     ngOnInit(): void;
+    /** Reads the stored limits into the rows. */
+    private loadLimits;
     /** The limits belong to a sensor (a device), so they can be sent to it. */
     get isSensor(): boolean;
     setPushToSensor(on: boolean): void;
+    get canWrite(): boolean;
+    get anySuggestion(): boolean;
+    startEditing(): void;
+    /** Leaves the limits as they are stored. */
+    stopEditing(): void;
+    private dataKey;
+    number(v: number | null | undefined, r: LimitRow): string;
+    /** "3.98 to 4.18": from the median to the level it stays below 95 % of the time. */
+    normal(r: LimitRow): string;
+    view(r: LimitRow): ReadingView;
     ngOnDestroy(): void;
     onDataUpdated(): void;
+    /** The standard has no limits for the chosen class. */
+    get ownLimits(): boolean;
+    setZoneLimits(limits: ZoneLimits): void;
     suggest(): void;
     accept(r: LimitRow): void;
+    /** The suggestion lies above what the machine class allows: the machine was
+     *  not in order in that time, and its limits would hide it. */
+    aboveClass(r: LimitRow): boolean;
+    /** Takes every suggestion the machine class allows. */
     acceptAll(): void;
     edit(r: LimitRow, field: 'operational' | 'warning' | 'critical', value: string): void;
     invalid(r: LimitRow): boolean;

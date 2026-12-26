@@ -12,6 +12,7 @@ export declare class EntitiesDataSource<T extends BaseData<HasId>, P extends Pag
     private entitiesSubject;
     private pageDataSubject;
     private currentLoadSubscription;
+    private loading$;
     pageData$: Observable<PageData<T>>;
     selection: SelectionModel<T>;
     currentEntity: T;
@@ -21,6 +22,15 @@ export declare class EntitiesDataSource<T extends BaseData<HasId>, P extends Pag
     disconnect(collectionViewer: CollectionViewer): void;
     reset(): void;
     loadEntities(pageLink: P, silent?: boolean): Observable<PageData<T>>;
+    /**
+     * Reads the current page again behind the user's back, for a table that
+     * follows live changes: ticked rows stay ticked, unchanged rows keep their
+     * object, and a failed read leaves the table as it is. A load the user
+     * started goes first, and one that starts meanwhile replaces this read.
+     * Emits the page that was read; always completes.
+     */
+    refreshEntities(fetchFunction: () => Observable<PageData<T>>): Observable<PageData<T>>;
+    private applyRefresh;
     protected onEntities(entities: T[]): void;
     /**
      * In-place patch of a single row. Useful when a mutation endpoint

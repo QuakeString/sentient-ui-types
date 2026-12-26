@@ -4,9 +4,10 @@
  *  and `analytics_waveform.rs`. */
 import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, Subject } from 'rxjs';
+import { Observable, OperatorFunction, Subject } from 'rxjs';
 import { EntityId } from '@shared/models/id/entity-id';
 import { WidgetContext } from '@home/models/widget-component.models';
+import { RepairCheck, RootCause, Watcher } from './work-order.models';
 export declare const MACHINE_MODEL_ATTRIBUTE = "machineModel";
 /** The setup of a machine taken out of monitoring. */
 export declare const REMOVED_MODEL_ATTRIBUTE = "machineModelRemoved";
@@ -29,6 +30,20 @@ export interface MachinePhoto {
     title?: string;
     caption?: string;
     ts: number;
+}
+/** What the measurement points are shown on: {@link MachinePointImage}. */
+export declare const MACHINE_POINT_IMAGE_ATTRIBUTE = "machinePointImage";
+/** The image behind the measurement points of a machine. */
+export interface MachinePointImage {
+    mode: 'drawing' | 'photo';
+    /** Link of the photo in use, one of the machine's photos. */
+    photo?: string;
+    /** Per photo: location (mount point id or its own name) to [x, y] as fractions of the image. */
+    positions?: {
+        [photo: string]: {
+            [location: string]: [number, number];
+        };
+    };
 }
 /** Device attribute: `{[spectrumKey]: ts}` of the spectrum kept as the baseline. */
 export declare const SPECTRUM_BASELINE_ATTRIBUTE = "spectrumBaseline";
@@ -159,8 +174,147 @@ export interface PumpPerformance {
     baselineDeviation?: number;
     baselineCostPerDay?: number;
     currency?: string;
+    /** What the datasheet gives at this flow, kW. */
+    expectedHydraulicKw?: number;
+    expectedPowerKw?: number;
+    bepFlowM3h?: number;
+    bepHeadM?: number;
+    /** Flow range without a finding, % of the best efficiency flow. */
+    recommendedFlow?: [number, number];
+    /** The datasheet curve: m³/h, m, and % with the motor's efficiency included. */
+    curve?: CurvePoint[];
     findings: Finding[];
 }
+/** Efficiency of a pump over time, and where it ran in the last 24 hours. */
+export interface PumpHistory {
+    days: number;
+    /** No efficiency where the pump stood: the line breaks there. */
+    trend: {
+        ts: number;
+        efficiency: number | null;
+    }[];
+    points: {
+        ts: number;
+        flowM3h: number;
+        headM?: number;
+        efficiency?: number;
+    }[];
+}
+export type ElectricalUnit = 'A' | 'kA' | 'V' | 'kV' | 'W' | 'kW' | 'MW' | '%';
+/** Where one electrical reading comes from. */
+export interface ElectricalReading {
+    deviceId?: string;
+    deviceName?: string;
+    key?: string;
+    unit?: ElectricalUnit;
+}
+export interface ElectricalLimit {
+    warning: number;
+    critical: number;
+}
+export interface ElectricalLimits {
+    load: ElectricalLimit;
+    currentUnbalance: ElectricalLimit;
+    voltageUnbalance: ElectricalLimit;
+    voltageDifference: ElectricalLimit;
+}
+export type ElectricalReadingName = 'currentL1' | 'currentL2' | 'currentL3' | 'voltage1' | 'voltage2' | 'voltage3' | 'power' | 'powerFactor';
+/** The electrical section of a machine setup: nameplate, readings, limits. */
+export interface ElectricalSetup {
+    ratedVoltage?: number;
+    ratedCurrent?: number;
+    ratedPowerFactor?: number;
+    /** % */
+    efficiency?: number;
+    ratedSpeed?: number;
+    energyPrice?: number;
+    currency?: string;
+    supply?: 'direct' | 'drive';
+    voltageBetween?: 'phases' | 'phaseAndNeutral';
+    readings?: {
+        [k in ElectricalReadingName]?: ElectricalReading;
+    };
+    limits?: ElectricalLimits;
+}
+export type ElectricalState = 'NO_DATA' | 'STOPPED' | 'STARTING' | 'RUNNING';
+export type ElectricalCheckState = 'NORMAL' | 'WARNING' | 'CRITICAL' | 'NOT_JUDGED' | 'NOT_MONITORED';
+/** What the diagnosis says about a machine's motor. */
+export interface ElectricalStatus {
+    state: ElectricalState;
+    ts?: number;
+    current: (number | null)[];
+    voltage: (number | null)[];
+    voltageBetween: 'phases' | 'phaseAndNeutral';
+    supply: 'direct' | 'drive';
+    load?: number;
+    loadEstimated: boolean;
+    currentAverage?: number;
+    currentUnbalance?: number;
+    /** Between phases. */
+    voltageAverage?: number;
+    voltageUnbalance?: number;
+    voltageDifference?: number;
+    powerFactor?: number;
+    powerKw?: number;
+    powerCalculated: boolean;
+    ratedPowerKw?: number;
+    ratedCurrent?: number;
+    ratedVoltage?: number;
+    ratedPowerFactor?: number;
+    limits: ElectricalLimits;
+    lostPhases?: number[];
+    checks: {
+        id: string;
+        state: ElectricalCheckState;
+        why?: string;
+    }[];
+    /** Vibration at load x: intercept + slope · x, give or take band. */
+    usualVibration?: {
+        intercept: number;
+        slope: number;
+        band: number;
+        minLoad: number;
+        maxLoad: number;
+        count: number;
+    };
+    vibration?: {
+        load: number;
+        vibration: number;
+        usual: number;
+        ts: number;
+    };
+    /** Over the last 30 days. */
+    runningHours?: number;
+    energyKwh?: number;
+    energyCost?: number;
+    energyPrice?: number;
+    currency?: string;
+    findings: Finding[];
+    sources: {
+        entityType: string;
+        id: string;
+        key: string;
+    }[];
+}
+/** The motor's readings over a period; null where nothing came. */
+export interface ElectricalHistory {
+    days: number;
+    ts: number[];
+    current: (number | null)[][];
+    voltage: (number | null)[][];
+    power: (number | null)[];
+    powerFactor: (number | null)[];
+    /** Vibration over the load in the last 30 days. */
+    vibration: {
+        ts: number;
+        load: number;
+        vibration: number;
+    }[];
+}
+/** Dashboard page with a machine's electrical data. */
+export declare const ELECTRICAL_STATE = "machine_electrical";
+/** Colours of the three phases, in every electrical chart and table. */
+export declare const phaseColors: (dark: boolean) => string[];
 /** Status colour of a pump state. */
 export declare const pumpStateColor: (s?: PumpState) => string;
 export interface MachineModel {
@@ -195,10 +349,13 @@ export interface MachineModel {
     /** Further shafts of the machine train, each with its speed ratio. */
     shafts?: Shaft[];
     zonePreset?: string;
+    /** Own limits A/B, B/C and C/D, mm/s, of a class without limits (ISO 2372 V and VI). */
+    zoneLimits?: number[];
     idleBelow?: number;
     points?: MeasurementPoint[];
     customFeatures?: CustomFeature[];
     pump?: PumpSetup;
+    electrical?: ElectricalSetup;
 }
 /** A user-defined band of the velocity or envelope spectrum with limits. */
 export interface CustomFeature {
@@ -253,6 +410,35 @@ export interface LibraryBearing {
 }
 /** Columns of the bearing library CSV. */
 export declare const BEARING_LIBRARY_CSV_COLUMNS: string[];
+export type BearingOrigin = 'TENANT' | 'PUBLISHED' | 'ESTIMATED';
+export type BearingLibraryView = 'all' | 'own' | 'catalogue';
+export declare const BEARING_TYPES: string[];
+/** One line of the bearing library: an own bearing or one of the built-in catalogue. */
+export interface BearingLibraryRow {
+    designation: string;
+    /** Absent for a size every maker has. */
+    manufacturer?: string;
+    type?: string;
+    geometry?: BearingGeometry;
+    boreMm?: number;
+    outsideDiameterMm?: number;
+    widthMm?: number;
+    source?: string;
+    multipliers?: BearingMultipliers;
+    origin: BearingOrigin;
+    /** The catalogue has figures for this number. */
+    builtIn: boolean;
+}
+export interface BearingLibraryPage {
+    data: BearingLibraryRow[];
+    totalElements: number;
+    /** Bearings per view, without search and filters. */
+    counts: {
+        all: number;
+        own: number;
+        catalogue: number;
+    };
+}
 export type MarkerFamily = 'shaft' | 'bearing' | 'gear' | 'vane' | 'belt' | 'electrical';
 export interface FrequencyMarker {
     id: string;
@@ -278,9 +464,12 @@ export interface ZonePreset {
     standard: string;
     quantity: string;
     unit: string;
+    /** Where zones B, C and D begin; empty for a `custom` class. */
     boundaries: number[];
     zones: string[];
     description: string;
+    /** The standard gives this class no limits: the machine setup brings its own. */
+    custom?: boolean;
 }
 export interface LimitPair {
     warning: number;
@@ -335,6 +524,8 @@ export interface Evidence {
     envelope?: boolean;
 }
 export interface Finding {
+    /** Not judged now, but its alarm stands: the reading it was last seen in. */
+    lastSeen?: number;
     fault: string;
     label: string;
     confidence: number;
@@ -391,10 +582,14 @@ export interface MachineDiagnosis {
     missing: MissingField[];
     /** The setup's zone preset id. */
     zonePreset?: string;
+    /** The zones the machine is judged by, with its own limits where the standard has none. */
+    zones?: ZonePreset;
     /** Overall levels below this mean the machine is standing. */
     idleBelow?: number;
     /** Pump energy and efficiency, when the setup has a pump section. */
     pump?: PumpPerformance;
+    /** The machine's motor, when the setup has its electrical readings. */
+    electrical?: ElectricalStatus;
     /** 0–100 per bearing of the setup, from its defect findings. */
     bearingHealth?: {
         name: string;
@@ -434,6 +629,8 @@ export interface PhaseAnalysis {
         locations: string[];
     }[];
 }
+/** Index of the point to show first: where the machine's top finding is, else the highest level. */
+export declare const topPointIndex: (d: MachineDiagnosis | null) => number;
 export type SensorHealthState = 'OK' | 'ATTENTION' | 'OFFLINE' | 'UNKNOWN';
 /** `GET /api/sensor/{deviceId}/health`: what the sensor reports about itself. */
 export interface SensorHealth {
@@ -529,6 +726,10 @@ export interface SpectrumRow {
 /** Amplitudes of a stored spectrum: pipeline FFTs store power, sensors
  *  upload amplitudes (the same rule the diagnosis applies). */
 export declare const spectrumAmplitudes: (row: SpectrumRow) => number[];
+/** Velocity (mm/s), acceleration derived from it (g), or envelope (g). */
+export type SpectrumView = 'velocity' | 'acceleration' | 'envelope';
+/** The acceleration spectrum, g, of a stored velocity spectrum (mm/s): times 2πf. */
+export declare const accelerationAmplitudes: (row: SpectrumRow) => number[];
 /** CSS colour per state or risk, for dots and status labels. */
 export declare const stateColor: (code?: StateCode | Risk) => string;
 /** Zone colours A..D (green, yellow, orange, red); extra zones reuse red. */
@@ -553,6 +754,10 @@ export interface KeyRul {
     timeToWarningMs?: number;
     timeToCriticalMs?: number;
     confidence: number;
+    /** The latest level and the limits it is held against. */
+    current?: number;
+    warning?: number;
+    critical?: number;
 }
 export interface SoundUploadResult {
     blockId: string;
@@ -615,6 +820,8 @@ export interface FleetFinding {
     point?: string;
     points?: string[];
     recommendation?: string;
+    /** The one thing to do next, out of the recommendation. */
+    nextStep?: string;
     evidence?: Evidence[];
     details?: any;
     workOrder?: {
@@ -640,6 +847,8 @@ export interface FleetMachine {
     id: string;
     name: string;
     label?: string;
+    /** Kind of machine in its setup ("pump"). */
+    machineType?: string;
     path: {
         entityType: string;
         id: string;
@@ -647,6 +856,8 @@ export interface FleetMachine {
     }[];
     /** How far the machine's setup is. */
     setup?: SetupStatus;
+    /** Vibration limit to repair at: where the last zone of its class begins, mm/s. */
+    repairLimit?: number;
     health: {
         [key: string]: any;
     };
@@ -676,6 +887,71 @@ export interface OverviewMachine extends FleetMachine {
     }[];
     workOrdersClosed: number;
 }
+/** `GET /api/machine/hierarchy`: one plant, area, system or machine, parents first. */
+export interface HierarchyNode {
+    entityType: 'ASSET' | 'DEVICE';
+    id: string;
+    name: string;
+    /** Asset (or device) type, as the tenant named it. */
+    type: string;
+    parentId: string | null;
+    machine: boolean;
+    sensors?: HierarchySensor[];
+}
+export interface HierarchySensor {
+    id: string;
+    name: string;
+    label?: string;
+    /** Names of the measurement points it serves. */
+    points: string[];
+}
+/** `GET /api/machine/faultCounts`: how often each fault was raised. */
+export interface FaultCounts {
+    days: number;
+    fromTs: number;
+    ts: number;
+    faults: {
+        fault: string;
+        label: string;
+        count: number;
+        /** One entry per rolling day, oldest first; the last ends at `ts`. */
+        daily: number[];
+        machines: {
+            entityType: string;
+            id: string;
+            name: string;
+            count: number;
+        }[];
+    }[];
+}
+export interface MachineSensorPoint {
+    point: string;
+    axis?: Axis;
+    key?: string | null;
+    value: number | null;
+    ts: number | null;
+    /** The confirmed state. */
+    state: MachineSensorState;
+    /** A new state that has not lasted through the state change delay yet, and since when. */
+    pendingState?: MachineSensorState;
+    pendingSince?: number;
+    limits: {
+        warning?: number | null;
+        critical?: number | null;
+        operational?: number | null;
+    };
+}
+export type MachineSensorState = 'CRITICAL' | 'WARNING' | 'OPERATIONAL' | 'IDLE' | 'DISCONNECTED';
+/** `GET /api/machine/sensors/{entityType}/{entityId}`: a sensor with its latest readings. */
+export interface MachineSensor {
+    deviceId: string | null;
+    deviceName: string | null;
+    state: MachineSensorState;
+    lastSeen: number | null;
+    battery: number | null;
+    temperature?: number;
+    points: MachineSensorPoint[];
+}
 /** A machine whose setup is not finished and that has no health yet: it shows
  *  as "Not configured" and stays out of the fleet figures. */
 export declare const notConfigured: (m: FleetMachine) => boolean;
@@ -683,6 +959,28 @@ export declare const notConfigured: (m: FleetMachine) => boolean;
 export declare const awaitingData: (m: FleetMachine) => boolean;
 /** Machines the fleet figures count: those that have had data. */
 export declare const withHealth: <T extends FleetMachine>(machines: T[]) => T[];
+/** Below this confidence a rising trend's days to critical are not shown. */
+export declare const MIN_RUL_CONFIDENCE = 0.2;
+/** Days to the critical limit, only while the machine is on a rising trend
+ *  (a stable machine keeps its last estimate as telemetry, which no longer
+ *  holds) and the estimate is worth showing: a day of readings stretched
+ *  into "critical in 51 d" at 1 % confidence is a guess, not a date. */
+export declare const criticalDays: (m: FleetMachine) => number | null;
+/** How soon a machine needs someone. */
+export type MachineUrgency = 'act' | 'plan' | 'fine' | 'none';
+export declare const machineUrgencies: MachineUrgency[];
+/** Critical within this many days: act now. */
+export declare const ACT_WITHIN_DAYS = 14;
+/** The one rule behind the plant's counts and the groups of its machine list:
+ *  - none: standing, no data yet, or its setup is not finished;
+ *  - act: highest risk, high risk with the level in zone C or D, or critical
+ *    within {@link ACT_WITHIN_DAYS} days;
+ *  - plan: any other finding of medium risk or worse, or an early bearing or
+ *    gear finding;
+ *  - fine: running without any of these. */
+export declare const machineUrgency: (m: FleetMachine) => MachineUrgency;
+/** All open work orders of these machines: the one count every card shows. */
+export declare const openOrderCount: (machines: OverviewMachine[]) => number;
 /** What a setup still needs, in words: "Machine class, Bearings, Sensor at Motor DE". */
 export declare const setupMissingText: (translate: TranslateService, setup?: SetupStatus) => string;
 /** One sensor to put on a machine: a device that exists, a new one, or
@@ -700,6 +998,8 @@ export interface MachineSensorInput {
     axisOrientation?: string;
     /** The one axis of a single-axis sensor. */
     axis?: Axis;
+    /** Sound channel of the sensor, when a recording comes with it. */
+    soundKey?: string;
 }
 export interface NewMachine {
     name: string;
@@ -712,6 +1012,11 @@ export interface NewMachine {
     /** Designation of the drive-end bearing. */
     bearing?: string;
     zonePreset?: string;
+    zoneLimits?: number[];
+    /** Supply frequency, Hz. */
+    lineFrequencyHz?: number;
+    /** Nameplate and energy meter of the electric motor. */
+    electrical?: ElectricalSetup;
     sensors: MachineSensorInput[];
 }
 export interface PlacedSensor {
@@ -784,6 +1089,16 @@ export interface ImportMachine {
     newArea: boolean;
     restored: boolean;
     issues: ImportIssue[];
+    /** Name of each sensor of `machine`; none for one that comes later. */
+    sensorNames?: (string | null)[];
+}
+/** A new text for one cell of the file. */
+export interface ImportCorrection {
+    /** Row, as the issues name it. */
+    line: number;
+    /** Column by its name in the template. */
+    column: string;
+    value: string;
 }
 export interface ImportCheck {
     rows: number;
@@ -804,7 +1119,7 @@ export interface WorkOrderActivity {
     ts: number;
     userId?: string;
     userName?: string;
-    kind: 'CREATED' | 'STATUS' | 'ASSIGN' | 'COMMENT' | 'ACTION' | 'EDIT' | 'SYSTEM';
+    kind: 'CREATED' | 'STATUS' | 'ASSIGN' | 'COMMENT' | 'ACTION' | 'EDIT' | 'FILE' | 'SYSTEM';
     text?: string;
     from?: WorkOrderStatus;
     to?: WorkOrderStatus;
@@ -813,6 +1128,11 @@ export interface WorkOrderActivity {
     parts?: string;
     downtimeMinutes?: number;
     outcome?: string;
+    /** Repairs done, by the names they had then. */
+    repairs?: {
+        id: string;
+        name: string;
+    }[];
 }
 export interface WorkOrder {
     id: string;
@@ -838,6 +1158,22 @@ export interface WorkOrder {
     createdTime: number;
     updatedTime: number;
     closedTime?: number;
+    repairCheck?: RepairCheck | null;
+    watchers?: Watcher[];
+    rootCause?: RootCause | null;
+}
+/** One entry of a machine's history. */
+export interface MachineEvent {
+    ts: number;
+    /** FINDING, CLEARED, ACKNOWLEDGED or WORK_ORDER_<activity>. */
+    kind: string;
+    title: string;
+    text?: string | null;
+    severity?: string;
+    point?: string | null;
+    workOrderId?: string;
+    outcome?: string | null;
+    downtimeMinutes?: number | null;
 }
 export interface WorkOrderPage {
     data: WorkOrder[];
@@ -845,8 +1181,6 @@ export interface WorkOrderPage {
     totalPages: number;
     hasNext: boolean;
 }
-/** Which next statuses a work order offers (mirrors the server's flow). */
-export declare const nextStatuses: (s: WorkOrderStatus) => WorkOrderStatus[];
 /** Alarm severity colour, as in the alarms table. */
 export declare const severityColor: (s?: string) => string;
 /** Risk 0..3 as a colour for canvas charts (CSS variables do not reach them). */
@@ -855,6 +1189,10 @@ export declare const riskHex: (risk: number | null | undefined, dark: boolean) =
 export declare const scoreHex: (score: number | null | undefined, dark: boolean) => string;
 /** The platform's default series colours (the ones new data keys get). */
 export declare const seriesColor: (i: number) => string;
+/** Efficiency of a pump: apart from the green of the recommended range. */
+export declare const efficiencyColor: (dark: boolean) => string;
+/** The theme's primary colour as canvas charts can read it. */
+export declare const primaryColor: () => string;
 /** Tooltip look of the platform's time-series chart. */
 export declare const chartTooltip: (dark: boolean) => {
     confine: boolean;
@@ -892,6 +1230,20 @@ export declare class ConditionMonitoringApi {
         bearing: LibraryBearing;
         multipliers?: BearingMultipliers;
     }[]>;
+    browseBearingLibrary(q: {
+        view: BearingLibraryView;
+        textSearch: string;
+        kind: string;
+        origin: string;
+        page: number;
+        pageSize: number;
+    }): Observable<BearingLibraryPage>;
+    /** The defect factors of a geometry (its frequencies at one turn per second),
+     *  or why there are none; an empty reason when the server did not answer. */
+    bearingFactors(geometry: BearingGeometry): Observable<{
+        factors?: BearingMultipliers;
+        reason?: string;
+    }>;
     saveLibraryBearing(b: LibraryBearing): Observable<{
         count: number;
     }>;
@@ -907,7 +1259,9 @@ export declare class ConditionMonitoringApi {
     frequencies(model: MachineModel): Observable<KinematicsResult>;
     sensorHealth(deviceId: string): Observable<SensorHealth | null>;
     diagnosis(entityId: EntityId): Observable<MachineDiagnosis>;
-    suggestLimits(entityId: EntityId, keys: string[], zonePreset?: string, days?: number): Observable<LimitSuggestionResponse>;
+    /** The same, shared by the cards of one page: they ask once, not once each. */
+    diagnosisShared(entityId: EntityId, maxAgeMs?: number): Observable<MachineDiagnosis>;
+    suggestLimits(entityId: EntityId, keys: string[], zonePreset?: string, days?: number, zoneLimits?: number[]): Observable<LimitSuggestionResponse>;
     latestSpectrum(entityId: string, key: string): Observable<SpectrumRow | null>;
     /** The spectrum stored at exactly `ts`. */
     spectrumAt(entityId: string, key: string, ts: number): Observable<SpectrumRow | null>;
@@ -916,6 +1270,20 @@ export declare class ConditionMonitoringApi {
         ts: number;
         value: number;
     }[]>;
+    /** Means of one key over equal steps, oldest first. */
+    historyMeans(entityType: string, entityId: string, key: string, startTs: number, endTs: number, steps?: number): Observable<{
+        ts: number;
+        value: number;
+    }[]>;
+    /** Lowest and highest reading of a period; null without readings. */
+    historyRange(entityType: string, entityId: string, key: string, startTs: number, endTs: number): Observable<{
+        min: number;
+        max: number;
+    } | null>;
+    /** Names of the readings a sensor has sent. */
+    readingKeys(deviceId: string): Observable<string[]>;
+    /** Faults raised on the machines under `root` (the whole tenant: null) over the last days. */
+    faultCounts(root: EntityId | null, days: number): Observable<FaultCounts>;
     /** Text history of one key, oldest first (e.g. the machine's health_state_code). */
     textHistory(entityType: string, entityId: string, key: string, startTs: number, endTs: number, limit?: number): Observable<{
         ts: number;
@@ -924,6 +1292,8 @@ export declare class ConditionMonitoringApi {
     /** Times of the spectra in a range, newest first (no bins: a long timeline stays light). */
     spectrumTimes(entityId: string, key: string, fromTs: number, toTs: number | null, limit: number): Observable<number[]>;
     spectra(entityId: string, key: string, limit?: number): Observable<SpectrumRow[]>;
+    /** The spectra stored at these times (only those that are there), a few at a time. */
+    spectraAt(entityId: string, key: string, times: number[]): Observable<SpectrumRow[]>;
     waveforms(deviceId: string, key: string, fromTs: number): Observable<WaveformMeta[]>;
     waveformBlock(id: string): Observable<WaveformBlock>;
     captureNow(deviceId: string, keys: string[]): Observable<CaptureRequest>;
@@ -935,6 +1305,17 @@ export declare class ConditionMonitoringApi {
     }>;
     /** The fleet under `root` with what the overview page shows per machine. */
     overview(root?: EntityId | null, days?: number): Observable<FleetOverview>;
+    /** Every level under `root` down to the machines and their sensors. */
+    hierarchy(root?: EntityId | null): Observable<{
+        nodes: HierarchyNode[];
+        truncated: boolean;
+    }>;
+    /** A machine's sensors with their state and latest readings. */
+    machineSensors(machine: EntityId): Observable<{
+        ts: number;
+        offlineAfterMs: number;
+        sensors: MachineSensor[];
+    }>;
     /** The same, shared by the widgets of one page: the KPI cards, the trend
      *  and the open work orders ask once per refresh, not once each. */
     overviewShared(root?: EntityId | null, days?: number, maxAgeMs?: number): Observable<FleetOverview>;
@@ -954,8 +1335,14 @@ export declare class ConditionMonitoringApi {
     /** Where the sensors with these names sit. */
     sensorPlacements(sensors: string[]): Observable<SensorPlacements>;
     /** Reads a CSV of machines and checks every row; creates nothing. */
-    checkMachineImport(plantId: string, csv: string): Observable<ImportCheck>;
+    checkMachineImport(plantId: string, file: string, corrections: ImportCorrection[]): Observable<ImportCheck>;
+    /** These rows of a file with their corrections, as a file that can be imported again. */
+    machineImportRows(file: string, corrections: ImportCorrection[], lines: number[]): Observable<Blob>;
     machineImportTemplate(): Observable<string>;
+    /** What happened to a machine: findings, acknowledgements, work orders, oldest first. */
+    machineHistory(entity: EntityId, fromTs: number, toTs: number): Observable<{
+        events: MachineEvent[];
+    }>;
     historyCsv(entity: EntityId, fromTs: number, toTs: number): Observable<string>;
     historyFile(entity: EntityId, fromTs: number, toTs: number, format: 'pdf' | 'xlsx'): Observable<Blob>;
     workOrders(params: {
@@ -973,6 +1360,7 @@ export declare class ConditionMonitoringApi {
         description?: string;
         priority?: WorkOrderPriority;
         team?: string;
+        assigneeId?: string;
     }): Observable<WorkOrder>;
     workOrderStatus(id: string, status: WorkOrderStatus, note?: string): Observable<WorkOrder>;
     workOrderAssign(id: string, team: string, assigneeId?: string): Observable<WorkOrder>;
@@ -992,6 +1380,8 @@ export declare class ConditionMonitoringApi {
         points: KeyRul[];
         soonest?: KeyRul;
     }>;
+    pumpHistory(entityId: EntityId, days: number): Observable<PumpHistory>;
+    electricalHistory(entityId: EntityId, days: number): Observable<ElectricalHistory>;
     /** A sound clip as a 16-bit WAV blob (the auth header comes from the interceptor). */
     soundWav(deviceId: string, blockId: string): Observable<Blob>;
     /** Upload a WAV clip to a sensor's sound channel. */
@@ -1017,13 +1407,36 @@ export declare const loadMachineModel: (ctx: WidgetContext, entity: EntityId) =>
 export interface SpectrumFocus {
     entityId: string;
     pointIndex: number;
+    /** Name of the measurement point, for a card that does not know its place in the list. */
+    point?: string;
     hz: number;
     label: string;
     envelope: boolean;
 }
-export declare const spectrumFocus$: Subject<SpectrumFocus>;
-/** Ask the findings and work orders card on the page to show a work order. */
-export declare const workOrderFocus$: Subject<string>;
+/** A request from one card to another. The other card may be on a page of the
+ *  dashboard that is only being opened: it gets the request once it is there. */
+export declare class FocusChannel<T> {
+    private readonly requests;
+    private waiting;
+    /** Asks the card on this page, or on the page `state`: a tab of the same
+     *  machine, or the page of `machine`, opened on top of this one. */
+    ask(value: T, ctx?: WidgetContext, state?: string, machine?: {
+        entityType: string;
+        id: string;
+        name: string;
+    }): void;
+    /** Requests for a card, `host`, while it is on screen. */
+    listen(host: HTMLElement): Observable<T>;
+}
+export declare const spectrumFocus$: FocusChannel<SpectrumFocus>;
+/** Ask the work orders card on the page to show a work order. */
+export declare const workOrderFocus$: FocusChannel<string>;
+/** Ask the bearings card on the page to open a location (its name). */
+export declare const bearingFocus$: FocusChannel<string>;
+/** Ask the Analysis card on the page to open one of its tabs. */
+export declare const analysisFocus$: FocusChannel<string>;
+/** Ask the machine setup to open one of its sections. */
+export declare const setupFocus$: FocusChannel<string>;
 /** Machines were added or taken out: the fleet widgets on the page load again. */
 export declare const fleetChanged$: Subject<void>;
 /** A machine's setup was saved by one of the cards on the page: the others
@@ -1034,4 +1447,24 @@ export declare const machineModelSaved$: Subject<{
     by: object;
     model: MachineModel;
 }>;
+/** A sensor's limits were saved (its id): the trend on the page draws them. */
+export declare const limitsSaved$: Subject<string>;
 export declare const notifyFleetChanged: () => void;
+/** Runs `load` for every trigger, one at a time: a trigger while it runs makes
+ *  it run once more afterwards. (Starting over instead would never finish on a
+ *  plant that reports faster than its answer takes.) */
+export declare const oneAtATime: <T, R>(load: (trigger: T) => Observable<R>) => OperatorFunction<T, R>;
+/** Loads the fleet cards again when a machine's health arrives over the
+ *  websocket. The cards of one plant share one subscription. */
+export declare class FleetLive {
+    private ctx;
+    private fleet;
+    private readonly key;
+    constructor(ctx: WidgetContext, root: EntityId | null);
+    /** The machines to listen to; called with every load. */
+    watch(machines: {
+        id: string;
+        entityType: string;
+    }[]): void;
+    stop(): void;
+}

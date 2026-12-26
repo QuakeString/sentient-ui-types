@@ -29,6 +29,7 @@ export declare class SolutionTemplateDialogComponent extends DialogComponent<Sol
     template: any;
     loading: boolean;
     slide: number;
+    private readonly theme;
     constructor(store: Store<AppState>, router: Router, dialogRef: MatDialogRef<SolutionTemplateDialogComponent, boolean>, data: SolutionTemplateDialogData, dialog: MatDialog, translate: TranslateService, solutionService: SolutionService);
     ngOnInit(): void;
     get screenshots(): SolutionScreenshot[];

@@ -1,6 +1,6 @@
 import 'hammerjs';
 import { TimeFormatService } from '@core/services/time-format.service';
-import { NgZone, Injector } from '@angular/core';
+import { NgZone, Injector, RendererFactory2 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -31,7 +31,7 @@ export declare class AppComponent {
     private _timeFormatService;
     private aiAssistantHost;
     private aiAssistantLoaded;
-    constructor(store: Store<AppState>, storageService: LocalStorageService, translate: TranslateService, matIconRegistry: MatIconRegistry, domSanitizer: DomSanitizer, authService: AuthService, licenseWarningService: LicenseWarningService, _themeService: ThemeService, backendConfigService: BackendConfigService, matDialog: MatDialog, ngZone: NgZone, injector: Injector, translateLoader: TranslateDefaultLoader, _timeFormatService: TimeFormatService);
+    constructor(store: Store<AppState>, storageService: LocalStorageService, translate: TranslateService, matIconRegistry: MatIconRegistry, domSanitizer: DomSanitizer, authService: AuthService, licenseWarningService: LicenseWarningService, _themeService: ThemeService, backendConfigService: BackendConfigService, matDialog: MatDialog, ngZone: NgZone, injector: Injector, translateLoader: TranslateDefaultLoader, rendererFactory: RendererFactory2, _timeFormatService: TimeFormatService);
     private openFirstLaunchBackendDialog;
     setupTranslate(): void;
     setupAuth(): void;

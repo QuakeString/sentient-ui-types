@@ -45,6 +45,7 @@ export declare class DeviceCheckConnectivityDialogComponent extends DialogCompon
     ngOnDestroy(): void;
     close(): void;
     createMarkDownCommand(commands: string | string[]): string;
+    windowsCurl(command: string): string;
     private createMarkDownSingleCommand;
     private loadCommands;
     private subscribeToLatestTelemetry;

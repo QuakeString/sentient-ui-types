@@ -218,6 +218,13 @@ export declare class DashboardComponent extends PageComponent implements IDashbo
     private fitScadaToRatio;
     private setScadaFitWidth;
     private onGridsterParentResize;
+    private fitContentRaf;
+    private fitContentEnd;
+    contentHeightChanged(now?: boolean): void;
+    /** Lays the grid out for the measured contents. A row is as high as a column
+     *  is wide, and the page's scroll bar can take width from the columns: then
+     *  the rows of the contents are counted once more with the new height. */
+    private layoutFitContent;
     private updateGridOpts;
     private updateColumnOpts;
     private updateEditingOpts;

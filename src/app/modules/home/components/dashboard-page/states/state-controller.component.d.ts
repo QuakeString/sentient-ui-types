@@ -41,10 +41,15 @@ export declare abstract class StateControllerComponent implements IStateControll
     syncStateWithQueryParam: boolean;
     private rxSubscriptions;
     private inited;
+    private readonly dialogs;
+    private readonly translate;
     protected constructor(router: Router, route: ActivatedRoute, ngZone: NgZone, statesControllerService: StatesControllerService);
     ngOnInit(): void;
     ngOnDestroy(): void;
     protected updateStateParam(newState: string, replaceCurrentHistoryUrl?: boolean): void;
+    /** Runs `go`; with unsaved input on the page only after the user agreed to
+     *  lose it, else `stay`. */
+    protected leaving(go: () => void, stay?: () => void): void;
     stateChanged(): Observable<string>;
     stateId(): Observable<string>;
     openRightLayout(): void;

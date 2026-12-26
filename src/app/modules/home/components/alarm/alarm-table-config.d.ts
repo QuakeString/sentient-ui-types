@@ -16,6 +16,7 @@ import { Overlay } from '@angular/cdk/overlay';
 import { UtilsService } from '@core/services/utils.service';
 import { AlarmFilterConfig } from '@shared/models/query/query.models';
 import { EntityService } from '@core/http/entity.service';
+import { RequestConfig } from '@core/http/http-utils';
 export declare class AlarmTableConfig extends EntityTableConfig<AlarmInfo, TimePageLink> {
     private alarmService;
     private entityService;
@@ -36,7 +37,7 @@ export declare class AlarmTableConfig extends EntityTableConfig<AlarmInfo, TimeP
     /** Same object per assignee, so st-user-avatar sees no change between checks. */
     private readonly assigneeAvatars;
     constructor(alarmService: AlarmService, entityService: EntityService, dialogService: DialogService, translate: TranslateService, datePipe: DatePipe, dialog: MatDialog, alarmsMode: AlarmsMode, entityId: EntityId, defaultAlarmFilterConfig: AlarmFilterConfig, store: Store<AppState>, viewContainerRef: ViewContainerRef, overlay: Overlay, cd: ChangeDetectorRef, utilsService: UtilsService, pageMode?: boolean);
-    fetchAlarms(pageLink: TimePageLink): Observable<PageData<AlarmInfo>>;
+    fetchAlarms(pageLink: TimePageLink, config?: RequestConfig): Observable<PageData<AlarmInfo>>;
     showAlarmDetails(entity: AlarmInfo): void;
     getAssigneeTemplate(entity: AlarmInfo): string;
     /** The assignee for st-user-avatar (photo, or initials), with the user id. */

@@ -1,11 +1,12 @@
 import { ChangeDetectorRef, ElementRef, OnDestroy, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { WidgetContext } from '@home/models/widget-component.models';
 import { WidgetComponent } from '@home/components/widget/widget.component';
 import { EntityId } from '@shared/models/id/entity-id';
 import { FindingComment, FleetFinding, FleetMachine, WorkOrder, WorkOrderStatus } from './condition-monitoring.models';
+import { FindingCapture } from './clip-player.component';
 import * as i0 from "@angular/core";
 export interface WorkOrdersWidgetSettings {
     kind: 'workOrders';
@@ -15,6 +16,14 @@ export interface WorkOrdersWidgetSettings {
     showFindings: boolean;
     /** Findings as one line each, opened on click (overview). */
     compactFindings?: boolean;
+    /** One line per finding and per work order, in columns; the first few of each at first. */
+    columns?: boolean;
+    /** Dashboard pages: the spectra of a machine, the report and the settings of the work orders. */
+    chartState?: string;
+    reportState?: string;
+    settingsState?: string;
+    /** Show the work orders (off: a card of the findings alone). */
+    showWorkOrders?: boolean;
 }
 export declare const workOrdersDefaultSettings: WorkOrdersWidgetSettings;
 interface FindingRow {
@@ -29,11 +38,10 @@ interface FindingRow {
 export declare class WorkOrdersWidgetComponent implements OnInit, OnDestroy {
     widgetComponent: WidgetComponent;
     private cd;
-    private fb;
     private store;
     private host;
+    private dialog;
     ctx: WidgetContext;
-    readonly evidenceColumns: string[];
     settings: WorkOrdersWidgetSettings;
     entity: EntityId | null;
     tab: 'findings' | 'workOrders';
@@ -47,21 +55,6 @@ export declare class WorkOrdersWidgetComponent implements OnInit, OnDestroy {
     error: string;
     busy: boolean;
     selected: WorkOrder | null;
-    creating: boolean;
-    /** The routing rules of the widget's entity are being edited. */
-    routing: boolean;
-    routingRules: FormArray;
-    /** Capture on finding, under the routing of the widget's asset. */
-    captureForm: FormGroup;
-    /** Capture-on-finding clip being played (request id). */
-    playingCapture: string | null;
-    private clip;
-    private audioCtx;
-    private clipSub;
-    private clipTimer;
-    /** Stored rules, so fields this editor does not show survive a save. */
-    private storedRules;
-    readonly severities: string[];
     commentFor: string | null;
     commentText: string;
     /** The comment being answered while the comment box is open, if it is a reply. */
@@ -71,18 +64,11 @@ export declare class WorkOrdersWidgetComponent implements OnInit, OnDestroy {
         [alarmId: string]: FindingComment[];
     };
     commentsOpen: Set<string>;
-    readonly priorities: import("./condition-monitoring.models").WorkOrderPriority[];
-    readonly outcomes: string[];
-    newForm: FormGroup;
-    actionForm: FormGroup;
-    noteForm: FormGroup;
-    assignForm: FormGroup;
-    /** The Team field is open for reassigning. */
-    editingTeam: boolean;
+    private live;
     private api;
     private reload$;
     private destroy$;
-    constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef, fb: FormBuilder, store: Store<AppState>, host: ElementRef);
+    constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef, store: Store<AppState>, host: ElementRef, dialog: MatDialog);
     ngOnInit(): void;
     ngOnDestroy(): void;
     onDataUpdated(): void;
@@ -99,10 +85,30 @@ export declare class WorkOrdersWidgetComponent implements OnInit, OnDestroy {
     severityColor(s: string): string;
     statusClass(s: WorkOrderStatus): string;
     overdue(o: WorkOrder): boolean;
-    next(o: WorkOrder): WorkOrderStatus[];
     ack(r: FindingRow): void;
     /** Findings opened in compact mode. */
     openFindings: Set<string>;
+    findingsLoaded: boolean;
+    /** Open work orders, for the tab. */
+    openTotal: number | null;
+    /** Lines shown at first with `columns`. */
+    readonly few = 6;
+    allFindings: boolean;
+    allOrders: boolean;
+    get compact(): boolean;
+    /** "Findings (11)". */
+    tabText(tab: 'findings' | 'workOrders'): string;
+    get tabs(): {
+        value: 'findings' | 'workOrders';
+        text: string;
+    }[];
+    get listedFindings(): FindingRow[];
+    /** Overdue first, then by due date; closed ones as they come, the latest first. */
+    get listedOrders(): WorkOrder[];
+    showAll(tab: 'findings' | 'workOrders'): void;
+    /** "Pump DE H, confidence 95 %". */
+    findingPlace(r: FindingRow): string;
+    severityText(f: FleetFinding): string;
     toggleFinding(id: string): void;
     /** "Since 21 Oct 20:09 · 95 % sure · acknowledged · 1 comment · sound clip" */
     findingLine(r: FindingRow): string;
@@ -115,60 +121,25 @@ export declare class WorkOrdersWidgetComponent implements OnInit, OnDestroy {
     toggleComments(alarmId: string): void;
     private loadComments;
     raise(r: FindingRow): void;
+    /** On a phone the order stands under the list: go to it. */
+    private bringOrderIntoView;
     openOrder(id: string): void;
-    startNew(): void;
-    create(): void;
-    select(o: WorkOrder): void;
-    editTeam(): void;
-    /** Routing is edited on the widget's own asset (a plant, area or line). */
-    get canRoute(): boolean;
-    openRouting(): void;
-    ruleGroup(r?: any): FormGroup;
-    addRule(): void;
-    removeRule(i: number): void;
-    saveRouting(): void;
-    /** What a finding's sensors were asked to capture when it appeared. */
-    captures(details: any): {
-        deviceId: string;
-        requestId: string;
-        ts: number;
-        keys: string[];
-    }[];
-    /** Elapsed / length of the clip playing, e.g. "0:03 / 0:10"; "…" while it downloads. */
-    playPosition: string;
-    /** Seconds played and clip length, for the player's slider (length 0 while it downloads). */
-    playElapsed: number;
-    playDuration: number;
-    private clipBuffer;
-    private clipStartedAt;
-    private scrubbing;
-    /**
-     * Plays the sound clip recorded for a finding (the first one after its request); a second
-     * click stops it. Audio is unlocked inside the click itself: the clip arrives over the network
-     * later, when browsers no longer count it as the user's action and refuse to play it.
-     */
-    playCapture(c: {
-        deviceId: string;
-        requestId: string;
-        ts: number;
+    /** The form for a new order, filled in with the preventive action of an analysis. */
+    startNew(fill?: {
+        title: string;
+        description: string;
     }): void;
-    /** Dragging the player's slider: the time follows the thumb; the clip jumps on release. */
-    scrubClip(value: number, commit: boolean): void;
-    private startClipAt;
-    private tickClip;
-    private clipTime;
-    private dropSource;
-    private stopClip;
+    private refreshSelected;
+    select(o: WorkOrder): void;
+    openReport(): void;
+    /** Changed by the tenant's administrators. */
+    get canSetUp(): boolean;
+    openSettings(): void;
+    captures(details: any): FindingCapture[];
     close(): void;
-    move(o: WorkOrder, s: WorkOrderStatus): void;
-    assign(o: WorkOrder): void;
-    comment(o: WorkOrder): void;
-    logAction(o: WorkOrder): void;
-    exportHistory(o: WorkOrder | null, format: 'csv' | 'xlsx' | 'pdf'): void;
     get canExport(): boolean;
     evidenceText(f: FleetFinding): string;
-    activityText(a: WorkOrder['activity'][number]): string;
-    private after;
+    after(wo: WorkOrder): void;
     private run;
     static ɵfac: i0.ɵɵFactoryDeclaration<WorkOrdersWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<WorkOrdersWidgetComponent, "st-work-orders-widget", never, { "ctx": { "alias": "ctx"; "required": false; }; }, {}, never, never, false, never>;

@@ -1,14 +1,18 @@
-import { ChangeDetectorRef, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { WidgetComponent } from '@home/components/widget/widget.component';
 import { CmChartBase } from './cm-chart-base';
 import { FleetFinding, FleetMachine } from './condition-monitoring.models';
+import { MachineState } from './fleet-figures';
+import { SunLayout } from './fault-sunburst';
 import * as i0 from "@angular/core";
 export interface FleetWidgetSettings {
-    kind: 'fleetHeatmap' | 'faultSunburst' | 'fleetSummary' | 'attention';
+    kind: 'fleetHeatmap' | 'faultSunburst' | 'fleetSummary' | 'attention' | 'machineTable' | 'sensorStatus';
     /** Dashboard state a machine opens (empty = none). */
     targetState: string;
     /** Dashboard state with the machine's setup ("setup" when empty). */
     setupState?: string;
+    /** Sensor status: dashboard state a sensor opens (empty = none). */
+    sensorState?: string;
     /** Refresh period, seconds (0 = only on load). */
     refreshSeconds: number;
     /** Heatmap colour: health score, risk, or remaining life. */
@@ -27,12 +31,23 @@ export interface FleetWidgetSettings {
 export type SummaryRing = 'risk' | 'sensors' | 'score' | 'uptime';
 export declare const fleetDefaultSettings: FleetWidgetSettings;
 /** Loads the fleet under the widget's entity (or the whole tenant). */
-declare abstract class FleetWidgetBase extends CmChartBase implements OnInit {
+export declare abstract class FleetWidgetBase extends CmChartBase implements OnInit, AfterViewInit, OnDestroy {
     settings: FleetWidgetSettings;
     machines: FleetMachine[];
     loading: boolean;
+    /** The first answer is in: before it the card makes no claims. */
+    loaded: boolean;
     error: string;
+    private live;
+    private stopFitting;
+    protected readonly host: ElementRef<HTMLElement>;
     protected abstract scopeName(): string;
+    /** The card grows with what it shows ("Fit to content"), also while it fills the screen. */
+    get flow(): boolean;
+    /** Nothing in the card scrolls just now. */
+    get fitting(): boolean;
+    ngAfterViewInit(): void;
+    ngOnDestroy(): void;
     /** Days of uptime to load with the fleet (none by default: it reads history). */
     protected uptimeDays(): number | null;
     /** Days of health-score trend to load with the fleet (none by default). */
@@ -49,7 +64,7 @@ declare abstract class FleetWidgetBase extends CmChartBase implements OnInit {
     /** "Missing: Machine class, Bearings, Sensor at Motor DE". */
     missingText(m: FleetMachine): string;
     /** Opens a dashboard state on the machine; whether the dashboard has it. */
-    private goTo;
+    protected goTo(state: string, m: Pick<FleetMachine, 'entityType' | 'id' | 'name' | 'label'>): boolean;
     group(m: FleetMachine): string;
     static ɵfac: i0.ɵɵFactoryDeclaration<FleetWidgetBase, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<FleetWidgetBase, never, never, {}, {}, never, never, true, never>;
@@ -57,6 +72,34 @@ declare abstract class FleetWidgetBase extends CmChartBase implements OnInit {
 interface TileGroup {
     name: string;
     machines: FleetMachine[];
+    /** What the area's row says while it is collapsed. */
+    summary: AreaSummary;
+}
+/** An area in one line. */
+interface AreaSummary {
+    worst: MachineState;
+    worstText: string;
+    color: string;
+    textColor: string;
+    alert: boolean;
+    /** Machines per state, the worst first. */
+    counts: {
+        state: MachineState;
+        n: number;
+        text: string;
+        color: string;
+    }[];
+    /** The measure on screen: its worst value and the machine it belongs to. */
+    value: string;
+    machine: string;
+    soon: boolean;
+    findings: number;
+    orders: number;
+}
+/** One line at the foot of a tile. */
+interface TileLine {
+    label: string;
+    value: string;
 }
 /** Fleet heatmap: every machine as a tile coloured by health score, risk or
  *  remaining life, grouped by line or area, worst first; a tile opens the
@@ -69,37 +112,55 @@ export declare class FleetHeatmapWidgetComponent extends FleetWidgetBase impleme
     kpi: {
         machines: number;
         atRisk: number;
+        soon: number;
         findings: number;
         openWorkOrders: number;
     };
-    /** The user may create assets: the card offers to add machines. */
-    readonly canAdd: import("@angular/core").WritableSignal<boolean>;
-    /** The user may change a machine's setup. */
-    readonly canSetUp: import("@angular/core").WritableSignal<boolean>;
+    readonly soonDays = 30;
+    /** Areas shown with all their machines. */
+    private readonly unfolded;
+    /** Collapsed (true) or open, by area: as chosen here before, else as they started. */
+    private collapsed;
+    /** What was chosen, kept in this browser. */
+    private chosen;
+    private adding;
     private readonly dialog;
     private readonly permissions;
     private readonly store;
+    readonly canAdd: () => boolean;
+    readonly canSetUp: () => boolean;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
     ngOnInit(): void;
-    /** The plant this card shows, when it shows one. */
-    private get plant();
+    isCollapsed(g: TileGroup): boolean;
+    get allCollapsed(): boolean;
+    toggleArea(g: TileGroup): void;
+    toggleAreas(): void;
+    private choose;
+    private get storeKey();
+    private stored;
+    private summary;
     addMachine(): void;
     importMachines(): void;
     downloadTemplate(): void;
-    private notify;
     protected trendDays(): number | null;
     /** The label over the tile's big value in the current view. */
     get valueLabel(): string;
-    /** The tile's colour for text: on a light page the yellow and light green
-     *  give way to darker shades that stay readable. */
     textColor(m: FleetMachine): string;
+    stateText(m: FleetMachine): string;
     /** A tile that needs someone: outlined and tinted in its colour. */
     alert(m: FleetMachine): boolean;
-    /** Change of the health score over the trend period ("▼ 8 in 7 days"). */
+    shownTiles(g: TileGroup): FleetMachine[];
+    isUnfolded(g: TileGroup): boolean;
+    unfold(g: TileGroup): void;
+    /** Vibration, the critical date or the trend, the work order; the finding too, where the card is not about remaining life. */
+    tileLines(m: FleetMachine): TileLine[];
+    /** Days to the critical limit, while the machine runs and is on its way there. */
+    private daysLeft;
+    private trendText;
+    /** "Health ▼ 8 in 7 days". */
     deltaText(m: FleetMachine): string;
     deltaColor(m: FleetMachine): string;
-    private delta;
     /** Line and fill of the score trend on a 120 × 40 box (0–100). */
     spark(m: FleetMachine): {
         line: string;
@@ -112,44 +173,112 @@ export declare class FleetHeatmapWidgetComponent extends FleetWidgetBase impleme
     reason(m: FleetMachine): string;
     overall(m: FleetMachine): string;
     workOrderOf(m: FleetMachine): string;
-    /** The tile's last line: overall level, open work order, time to critical. */
-    tileFoot(m: FleetMachine): string;
-    /** SVG points of the score trend on a 100 × 24 box (0..100 score). */
-    sparkline(m: FleetMachine): string;
     setColorBy(c: 'score' | 'risk' | 'rul'): void;
-    /** The tile's big value in the current view: score, risk level or days left. */
-    value(m: FleetMachine): string;
-    /** The tile's line under the name in the current view. */
-    detail(m: FleetMachine): string;
+    /** The tile's big value in the current view: score, risk level or days left; `word` when it is one. */
+    value(m: FleetMachine): {
+        text: string;
+        word: boolean;
+        soon?: boolean;
+    };
+    get soonColor(): string;
+    protected render(): void;
     protected onFleet(): void;
+    /** The colour of the machine's risk, whatever the tile shows. */
     color(m: FleetMachine): string;
     rulText(m: FleetMachine): string;
-    /** Days to the critical limit, only while the machine is on a rising trend
-     *  (a stable machine keeps its last estimate as telemetry, which no longer
-     *  holds) and the estimate is worth showing: a day of readings stretched
-     *  into "critical in 51 d" at 1 % confidence is a guess, not a date. */
-    private criticalDays;
     static ɵfac: i0.ɵɵFactoryDeclaration<FleetHeatmapWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<FleetHeatmapWidgetComponent, "st-fleet-heatmap-widget", never, {}, {}, never, never, false, never>;
 }
-/** Fault sunburst: area → fault → machine, each fault coloured by its worst
- *  severity, so where the trouble sits and what it is read at a glance. */
+/** One line of the list or of the bars under the chart. */
+interface FaultLine {
+    key: string;
+    title: string;
+    note: string;
+    value: string;
+    color: string;
+    bar?: number;
+    machine?: FleetMachine;
+}
+type FaultView = 'sunburst' | 'machines' | 'faults' | 'counts';
+/** A fault over the period. */
+interface FaultCountRow {
+    key: string;
+    label: string;
+    count: number;
+    /** Of the most frequent fault, %. */
+    bar: number;
+    /** Its days, or some days together in a long period, oldest first. */
+    steps: {
+        from: number;
+        to: number;
+        n: number;
+    }[];
+    machines: {
+        id: string;
+        name: string;
+        count: number;
+    }[];
+}
+/** Fault sunburst: areas inside, their machines outside in the colour of
+ *  their risk, each with its fault written beside it; so where the trouble
+ *  sits and what it is read at a glance. Where the names have no room (a
+ *  phone, a large plant) a list below has them. */
 export declare class FaultSunburstWidgetComponent extends FleetWidgetBase {
     totals: {
         machines: number;
         faulty: number;
     };
-    /** Sunburst (area → fault → machine), faults per machine, or machines per fault. */
-    view: 'sunburst' | 'machines' | 'faults';
+    /** Sunburst (area → machine), faults per machine, or machines per fault. */
+    view: FaultView;
+    /** Faults raised over a period, the most frequent first; null before the first answer. */
+    readonly counts: import("@angular/core").WritableSignal<FaultCountRow[]>;
+    readonly countsError: import("@angular/core").WritableSignal<string>;
+    readonly periods: number[];
+    /** Chosen period, days; 0 = `ownDays`. */
+    readonly period: import("@angular/core").WritableSignal<number>;
+    readonly ownDays: import("@angular/core").WritableSignal<number>;
+    readonly days: import("@angular/core").Signal<number>;
+    readonly raised: import("@angular/core").Signal<number>;
+    /** Faults whose machines are listed. */
+    readonly opened: import("@angular/core").WritableSignal<ReadonlySet<string>>;
+    private readonly count$;
+    sun: SunLayout | null;
+    legend: {
+        label: string;
+        color: string;
+    }[];
+    lines: FaultLine[];
+    all: boolean;
+    readonly few = 8;
     private byId;
-    setView(v: 'sunburst' | 'machines' | 'faults'): void;
+    /** The card can be taller than its content (it ends with the card beside it): the chart moves to its middle. */
+    shift: number;
+    private width;
+    private gone;
+    private widthObserver;
+    private readonly pen;
+    ngOnInit(): void;
+    setPeriod(days: number): void;
+    setOwnDays(text: string): void;
+    toggleFault(key: string): void;
+    /** Bar of the small daily chart, 24 px high at the most of all faults. */
+    dayHeight(n: number): number;
+    setView(v: FaultView): void;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
+    ngAfterViewInit(): void;
+    ngOnDestroy(): void;
     protected onFleet(): void;
+    openById(id: string): void;
+    get shownLines(): FaultLine[];
+    showAll(): void;
     protected render(): void;
-    /** Horizontal bars: active faults per machine, or machines per fault,
-     *  coloured by the worst risk; the longest bar on top. */
-    private renderBars;
+    private stateText;
+    /** What is wrong with a machine, in short: "Outer race defect +1". */
+    private fault;
+    private draw;
+    private faultsByMachine;
+    private machinesByFault;
     static ɵfac: i0.ɵɵFactoryDeclaration<FaultSunburstWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<FaultSunburstWidgetComponent, "st-fault-sunburst-widget", never, {}, {}, never, never, false, never>;
 }
@@ -160,11 +289,14 @@ export declare const sensorStateColor: (s: SensorStateCode, dark: boolean) => st
 interface Ring {
     title: string;
     total: number;
+    /** In the middle, when it is not the count. */
+    middle?: string;
     slices: {
         key: string;
         label: string;
         value: number;
         machines: FleetMachine[];
+        always?: boolean;
     }[];
     /** Slice colour in the current theme. */
     color: (key: string, dark: boolean) => string;
@@ -181,20 +313,26 @@ export declare class FleetSummaryWidgetComponent extends FleetWidgetBase {
     } | null;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
-    /** Ring slice of a machine: its risk, or why it is not diagnosed. */
-    private riskKey;
-    private riskOf;
     private sensorCount;
     protected uptimeDays(): number | null;
     protected onFleet(): void;
     /** Labelled bars instead of rings. */
     get bars(): boolean;
+    /** The parts of a ring of radius 62, a 2 px gap between them. */
+    arcs(i: number): {
+        key: string;
+        label: string;
+        value: number;
+        color: string;
+        dash: string;
+        offset: number;
+    }[];
     barColor(ring: number, key: string): string;
     barLabel(r: Ring): string;
     pick(ring: number, key: string, label: string): void;
     /** Back to the legend. */
     clearPick(): void;
-    private sliceColor;
+    sliceColor(ring: number, key: string): string;
     protected render(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<FleetSummaryWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<FleetSummaryWidgetComponent, "st-fleet-summary-widget", never, {}, {}, never, never, false, never>;

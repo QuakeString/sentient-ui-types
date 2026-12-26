@@ -66,9 +66,11 @@ export declare enum WsCmdType {
     MARK_NOTIFICATIONS_AS_READ = "MARK_NOTIFICATIONS_AS_READ",
     MARK_ALL_NOTIFICATIONS_AS_READ = "MARK_ALL_NOTIFICATIONS_AS_READ",
     RECIPE = "RECIPE",
+    ALARM_CHANGES = "ALARM_CHANGES",
     ALARM_DATA_UNSUBSCRIBE = "ALARM_DATA_UNSUBSCRIBE",
     ALARM_COUNT_UNSUBSCRIBE = "ALARM_COUNT_UNSUBSCRIBE",
     ALARM_STATUS_UNSUBSCRIBE = "ALARM_STATUS_UNSUBSCRIBE",
+    ALARM_CHANGES_UNSUBSCRIBE = "ALARM_CHANGES_UNSUBSCRIBE",
     ENTITY_DATA_UNSUBSCRIBE = "ENTITY_DATA_UNSUBSCRIBE",
     ENTITY_COUNT_UNSUBSCRIBE = "ENTITY_COUNT_UNSUBSCRIBE",
     NOTIFICATIONS_UNSUBSCRIBE = "NOTIFICATIONS_UNSUBSCRIBE",
@@ -262,6 +264,17 @@ export declare class RecipeUnsubscribeCmd implements WebsocketCmd {
     cmdId: number;
     type: WsCmdType;
 }
+/** Subscribe to "an alarm in this list changed": all alarms the user may
+ *  list, or those listed for one entity. */
+export declare class AlarmChangesCmd implements WebsocketCmd {
+    cmdId: number;
+    entityId?: EntityId;
+    type: WsCmdType;
+}
+export declare class AlarmChangesUnsubscribeCmd implements WebsocketCmd {
+    cmdId: number;
+    type: WsCmdType;
+}
 export declare class AuthCmd implements WebsocketCmd {
     cmdId: number;
     type: WsCmdType.AUTH;
@@ -302,7 +315,8 @@ export declare enum CmdUpdateType {
     COUNT_DATA = "COUNT_DATA",
     NOTIFICATIONS_COUNT = "NOTIFICATIONS_COUNT",
     NOTIFICATIONS = "NOTIFICATIONS",
-    RECIPE = "RECIPE"
+    RECIPE = "RECIPE",
+    ALARM_CHANGES = "ALARM_CHANGES"
 }
 export interface CmdUpdateMsg {
     cmdId: number;
@@ -387,7 +401,11 @@ export interface RecipeUpdateMsg extends CmdUpdateMsg {
     recipeId: string;
     recipeDataId?: string;
 }
-export type WebsocketDataMsg = AlarmDataUpdateMsg | AlarmCountUpdateMsg | EntityDataUpdateMsg | EntityCountUpdateMsg | SubscriptionUpdateMsg | NotificationCountUpdateMsg | NotificationsUpdateMsg | RecipeUpdateMsg;
+/** An alarm list has to be read again. Carries no alarm data. */
+export interface AlarmChangesUpdateMsg extends CmdUpdateMsg {
+    cmdUpdateType: CmdUpdateType.ALARM_CHANGES;
+}
+export type WebsocketDataMsg = AlarmDataUpdateMsg | AlarmCountUpdateMsg | EntityDataUpdateMsg | EntityCountUpdateMsg | SubscriptionUpdateMsg | NotificationCountUpdateMsg | NotificationsUpdateMsg | RecipeUpdateMsg | AlarmChangesUpdateMsg;
 export declare const isEntityDataUpdateMsg: (message: WebsocketDataMsg) => message is EntityDataUpdateMsg;
 export declare const isAlarmDataUpdateMsg: (message: WebsocketDataMsg) => message is AlarmDataUpdateMsg;
 export declare const isEntityCountUpdateMsg: (message: WebsocketDataMsg) => message is EntityCountUpdateMsg;
@@ -396,6 +414,7 @@ export declare const isAlarmStatusUpdateMsg: (message: WebsocketDataMsg) => mess
 export declare const isNotificationCountUpdateMsg: (message: WebsocketDataMsg) => message is NotificationCountUpdateMsg;
 export declare const isNotificationsUpdateMsg: (message: WebsocketDataMsg) => message is NotificationsUpdateMsg;
 export declare const isRecipeUpdateMsg: (message: WebsocketDataMsg) => message is RecipeUpdateMsg;
+export declare const isAlarmChangesUpdateMsg: (message: WebsocketDataMsg) => message is AlarmChangesUpdateMsg;
 export declare class SubscriptionUpdate implements SubscriptionUpdateMsg {
     subscriptionId: number;
     errorCode: number;
@@ -510,6 +529,8 @@ export declare class NotificationSubscriber extends WsSubscriber {
     notificationType: any[];
     notificationCount$: Observable<number>;
     notifications$: Observable<Notification[]>;
+    /** The whole update: the list together with the unread count it came with. */
+    notificationsUpdate$: Observable<NotificationsUpdate>;
     static createNotificationCountSubscription(websocketService: WebsocketService<WsSubscriber>, zone: NgZone): NotificationSubscriber;
     static createNotificationsSubscription(websocketService: WebsocketService<WsSubscriber>, zone: NgZone, limit?: number, types?: Array<NotificationType>): NotificationSubscriber;
     static createMarkAsReadCommand(websocketService: WebsocketService<WsSubscriber>, ids: string[]): NotificationSubscriber;
@@ -531,5 +552,18 @@ export declare class RecipeSubscriber extends WsSubscriber {
     static create(websocketService: WsService<any>, zone: NgZone, recipeIds?: string[]): RecipeSubscriber;
     constructor(websocketService: WsService<any>, zone?: NgZone);
     onRecipeUpdate(message: RecipeUpdateMsg): void;
+    complete(): void;
+}
+/** Tells an alarm list when to read itself again. The server answers the
+ *  subscription at once (also after a reconnect), so nothing that changed
+ *  between the first read and the subscription is missed. */
+export declare class AlarmChangesSubscriber extends WsSubscriber {
+    private websocketService;
+    protected zone?: NgZone;
+    private changesSubject;
+    changes$: Observable<void>;
+    static create(websocketService: WsService<any>, zone: NgZone, entityId?: EntityId): AlarmChangesSubscriber;
+    constructor(websocketService: WsService<any>, zone?: NgZone);
+    onAlarmChanges(): void;
     complete(): void;
 }

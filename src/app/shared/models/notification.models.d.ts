@@ -362,7 +362,9 @@ export declare enum NotificationType {
     TASK_PROCESSING_FAILURE = "TASK_PROCESSING_FAILURE",
     RESOURCES_SHORTAGE = "RESOURCES_SHORTAGE",
     REPORT_GENERATED = "REPORT_GENERATED",
-    LIMIT_BREACH = "LIMIT_BREACH"
+    LIMIT_BREACH = "LIMIT_BREACH",
+    WORK_ORDER = "WORK_ORDER",
+    INSPECTION = "INSPECTION"
 }
 export declare const NotificationTypeIcons: Map<NotificationType, string>;
 export declare const AlarmSeverityNotificationColors: Map<AlarmSeverity, string>;

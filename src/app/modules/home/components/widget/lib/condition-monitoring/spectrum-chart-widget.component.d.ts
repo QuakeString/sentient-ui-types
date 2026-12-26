@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { WidgetContext } from '@home/models/widget-component.models';
 import { WidgetComponent } from '@home/components/widget/widget.component';
-import { FrequencyMarker, MarkerFamily, MeasurementPoint, SpectrumRow } from './condition-monitoring.models';
+import { FrequencyMarker, MarkerFamily, MeasurementPoint, SpectrumView, SpectrumRow } from './condition-monitoring.models';
 import * as i0 from "@angular/core";
 /** Harmonic cursor: lines at 1x..10x the picked frequency. Sub-harmonic
  *  cursor: 1/2..1/10 of it (oil whirl, rubs, looseness). Sideband cursor:
@@ -9,8 +9,6 @@ import * as i0 from "@angular/core";
 type CursorMode = 'off' | 'harmonic' | 'subharmonic' | 'sideband';
 /** What the capture timeline's dots are coloured by. */
 type TimelineColor = 'zone' | 'state';
-/** Velocity (mm/s), acceleration derived from it (g), or envelope (g). */
-export type SpectrumView = 'velocity' | 'acceleration' | 'envelope';
 /** Summary of the spectrum on screen. */
 interface SpectrumStats {
     overall: number;
@@ -51,6 +49,17 @@ interface Peak {
     hz: number;
     amplitude: number;
 }
+/** Two spectra side by side: each side has its own point, capture, view and
+ *  axis; the scale, the zoom and the cursor go together. */
+export declare class SpectrumPair {
+    readonly first: SpectrumChartWidgetComponent;
+    readonly sameScale: import("@angular/core").WritableSignal<boolean>;
+    /** The side the pointer is on: the other one follows it. */
+    leading: SpectrumChartWidgetComponent | null;
+    second: SpectrumChartWidgetComponent | null;
+    constructor(first: SpectrumChartWidgetComponent);
+    other(side: SpectrumChartWidgetComponent): SpectrumChartWidgetComponent | null;
+}
 /** Spectrum chart with marker sets: the latest spectrum of a channel, with
  *  the machine's fault frequencies drawn over it. Pointed at a machine
  *  (asset or device with a machine setup) it offers each measurement point;
@@ -58,10 +67,16 @@ interface Peak {
 export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewInit, OnDestroy {
     widgetComponent: WidgetComponent;
     private cd;
+    private host;
     chartShape: ElementRef<HTMLElement>;
     ctx: WidgetContext;
     /** Shown inside another card (the Analysis tabs): no title row of its own. */
     embedded: boolean;
+    /** Set on the second of two spectra compared. */
+    secondOf: SpectrumPair | null;
+    /** Set on the first while a second one is beside it. */
+    readonly compared: import("@angular/core").WritableSignal<SpectrumPair>;
+    get pair(): SpectrumPair | null;
     get titled(): boolean;
     settings: SpectrumChartWidgetSettings;
     points: MeasurementPoint[];
@@ -79,7 +94,13 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     /** Marker preset: running speed lines, bearing lines, electrical, everything. */
     preset: 'shaft' | 'bearing' | 'electrical' | 'all';
     get showExpert(): boolean;
+    /** Opens a second spectrum beside this one, or closes it. */
+    toggleCompare(): void;
+    setSameScale(on: boolean): void;
     setPreset(p: 'shaft' | 'bearing' | 'electrical' | 'all'): void;
+    /** Lines the finding rests on, or everything without one. */
+    private presetOf;
+    private applyPreset;
     toggleFullRange(): void;
     readonly baselineColor: string;
     spectrum: SpectrumRow | null;
@@ -112,7 +133,7 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     private darkObserver;
     private dark;
     private destroy$;
-    constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
+    constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef, host: ElementRef<HTMLElement>);
     ngOnInit(): void;
     ngAfterViewInit(): void;
     ngOnDestroy(): void;
@@ -120,6 +141,7 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     refresh(): void;
     selectPoint(i: number): void;
     setCursor(c: CursorMode): void;
+    private shareCursor;
     /** Cursor lines in Hz: harmonics of the picked frequency, or its sidebands. */
     get cursorLines(): {
         hz: number;
@@ -135,6 +157,9 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     private get deviceId();
     private get key();
     private baselineMap;
+    /** A peak asked for before the points were loaded. */
+    private focusAsked;
+    private pointChosen;
     private onFocus;
     setView(v: SpectrumView): void;
     setXUnit(u: 'hz' | 'cpm' | 'order'): void;
@@ -143,6 +168,9 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     formatX(hz: number): string;
     get hasEnvelope(): boolean;
     private load;
+    /** The second spectrum starts at the next measurement point; a machine with
+     *  only one starts at the capture before the one shown. */
+    private startBeside;
     /** Markers and evidence of the selected point. */
     private applyPointResult;
     private loadSpectrum;
@@ -187,11 +215,26 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     exportXlsx(): Promise<void>;
     private topPeaks;
     private onResize;
+    /** The other spectrum shows its value at the frequency the pointer is on, and zooms along. */
+    private followPointer;
+    private pointAt;
     private xValue;
     private fromX;
     private xName;
+    /** What this spectrum shows by itself. */
+    private scale;
+    private measure;
+    /** The other spectrum, when both are drawn to one scale. */
+    private get scaledWith();
+    /** Both amplitudes have one unit: they can share an axis. */
+    get sameUnit(): boolean;
+    /** Ends of the axes: of this spectrum, or those that hold both. */
+    private shownScale;
     private render;
+    /** Once more with what is loaded, without drawing the other one again. */
+    redraw(): void;
+    private draw;
     static ɵfac: i0.ɵɵFactoryDeclaration<SpectrumChartWidgetComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<SpectrumChartWidgetComponent, "st-spectrum-chart-widget", never, { "ctx": { "alias": "ctx"; "required": false; }; "embedded": { "alias": "embedded"; "required": false; }; }, {}, never, never, false, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<SpectrumChartWidgetComponent, "st-spectrum-chart-widget", never, { "ctx": { "alias": "ctx"; "required": false; }; "embedded": { "alias": "embedded"; "required": false; }; "secondOf": { "alias": "secondOf"; "required": false; }; }, {}, never, never, false, never>;
 }
 export {};

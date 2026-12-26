@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { WidgetComponent } from '@home/components/widget/widget.component';
 import { CmChartBase } from './cm-chart-base';
-import { CaptureRequest, ConditionMonitoringApi, MeasurementPoint, PhaseAnalysis, SensorSettingsCheck, SpectrumRow, WaveformBlock, WaveformMeta } from './condition-monitoring.models';
+import { CaptureRequest, ConditionMonitoringApi, MeasurementPoint, PhaseAnalysis, SensorSettingsCheck, SpectrumRow, SpectrumView, WaveformBlock, WaveformMeta } from './condition-monitoring.models';
 import * as i0 from "@angular/core";
 export interface WaveformWidgetSettings {
     kind: 'waveform' | 'waterfall';
@@ -25,6 +25,7 @@ declare abstract class PointWidgetBase extends CmChartBase implements OnInit {
     /** 1X phase of the machine's latest simultaneous capture (from the diagnosis). */
     phase: PhaseAnalysis | null;
     pointIndex: number;
+    private pointChosen;
     loading: boolean;
     message: string;
     protected api: ConditionMonitoringApi;
@@ -56,6 +57,10 @@ export declare class TimeWaveformWidgetComponent extends PointWidgetBase {
         kurtosis: number;
         min: number;
         max: number;
+        mean: number;
+        median: number;
+        mode: number;
+        std: number;
     } | null;
     /** Raw capture or its envelope (demodulated, 500 Hz up: bearing impacts). */
     view: 'raw' | 'envelope';
@@ -93,27 +98,57 @@ export declare class TimeWaveformWidgetComponent extends PointWidgetBase {
     /** Samples of the current view (the envelope is computed once per capture). */
     private get viewSamples();
     private statistics;
+    /** Most frequent value. Samples hardly ever repeat exactly: the middle of
+     *  the fullest of MODE_STEPS equal steps from the lowest to the highest. */
+    private modeOf;
     protected render(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<TimeWaveformWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<TimeWaveformWidgetComponent, "st-time-waveform-widget", never, {}, {}, never, never, false, never>;
 }
+/** For each picked time the nearest one there is, within a minute; each once. */
+export declare const nearestTimes: (picked: number[], times: number[]) => number[];
 /** Waterfall: the last N spectra of a measurement point as a spectrogram
  *  (frequency across, capture time down, amplitude as colour), so a line
  *  that grows or a band that rises over the weeks stands out. */
 export declare class WaterfallWidgetComponent extends PointWidgetBase implements OnDestroy {
     surface3d: ElementRef<HTMLElement>;
-    view: 'velocity' | 'envelope';
+    view: SpectrumView;
     /** Colour map (spectrogram), stacked lines, or a surface to turn in 3-D. */
     mode: 'map' | 'lines' | '3d';
     rows: SpectrumRow[];
+    /** Which captures: the latest ones, those of a period, or picked one by one. */
+    readonly choice: import("@angular/core").WritableSignal<"latest" | "range" | "pick">;
+    readonly rangeFrom: import("@angular/core").WritableSignal<Date>;
+    readonly rangeTo: import("@angular/core").WritableSignal<Date>;
+    readonly picked: import("@angular/core").WritableSignal<number[]>;
+    /** Times of the captures to pick from, newest first. */
+    readonly times: import("@angular/core").WritableSignal<number[]>;
+    /** Captures in the period, when there are more than are shown. */
+    readonly found: import("@angular/core").WritableSignal<number>;
+    readonly most = 60;
+    private stored;
+    private readonly load$;
     private view3d;
     setMode(m: 'map' | 'lines' | '3d'): void;
     ngOnDestroy(): void;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
-    setView(v: 'velocity' | 'envelope'): void;
+    setView(v: SpectrumView): void;
+    setChoice(c: 'latest' | 'range' | 'pick'): void;
+    setRange(from: Date | null, to: Date | null): void;
+    pick(times: number[]): void;
+    private pickerDays;
+    /** The day pickers reach as far as the other card's: 90 days back to today,
+     *  also on a screen that stays open past midnight. */
+    get days(): {
+        min: Date;
+        max: Date;
+    };
     get hasEnvelope(): boolean;
     protected loadData(): void;
+    get unit(): string;
+    /** The capture's amplitudes in the view on screen. */
+    private amplitudesOf;
     protected render(): void;
     /** 3-D surface on its own canvas over the (then empty) chart. */
     private render3d;

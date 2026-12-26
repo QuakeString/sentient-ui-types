@@ -223,6 +223,8 @@ export declare class PipelineBuilderComponent implements OnInit, OnDestroy {
     scheduleIntervalMin: number;
     scheduleWindowMin: number;
     scheduleCron: string;
+    /** How long the last known value of a reading may be used; null = no limit. */
+    scheduleMaxHoldSec: number | null;
     get scheduleSummary(): string;
     onScheduleChanged(): void;
     private loadScheduleFromConfig;

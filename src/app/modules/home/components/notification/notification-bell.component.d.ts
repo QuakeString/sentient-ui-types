@@ -13,6 +13,8 @@ export declare class NotificationBellComponent implements OnDestroy {
     count$: import("rxjs").Observable<string | number>;
     private button;
     private readonly openRequests;
+    /** Really visible: not in a parked dashboard, a toolbar slid out of view, or under a fullscreen page. */
+    private onScreen;
     constructor(notificationCount: NotificationCountService, cd: ChangeDetectorRef, popoverService: TbPopoverService, renderer: Renderer2, viewContainerRef: ViewContainerRef);
     ngOnDestroy(): void;
     showNotification($event: Event, createVersionButton: MatButton | MatIconButton): void;

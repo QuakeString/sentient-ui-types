@@ -53,6 +53,11 @@ export interface SolutionTemplateSummary {
 }
 export interface SolutionScreenshot {
     image: string;
+    /** The same page in the dark theme. */
+    dark?: string;
+    /** A close view of the page for the template's card, and its dark one. */
+    cover?: string;
+    coverDark?: string;
     caption?: string;
 }
 /** What a template gives, for its details dialog (with its default parameters). */
@@ -80,7 +85,9 @@ export interface SolutionPreview {
     errors: string[];
 }
 /** The image URL of a screenshot (served as a system image). */
-export declare function screenshotUrl(s: SolutionScreenshot): string;
+export declare function screenshotUrl(s: SolutionScreenshot, dark?: boolean): string;
+/** The picture on a template's card: its close view, else the page's preview. */
+export declare function screenshotCoverUrl(s: SolutionScreenshot, dark?: boolean): string;
 /** A screenshot's preview (at most 400 px; for cards and covers, not the slideshow). */
 export declare function screenshotPreviewUrl(s: SolutionScreenshot): string;
 /** A mark on a draft item the assistant (or the user) changed. */

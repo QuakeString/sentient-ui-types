@@ -81,6 +81,8 @@ export declare class DashboardPageComponent extends PageComponent implements IDa
     private get configDirty();
     private set configDirty(value);
     get dashboardDirty(): boolean;
+    private get hasUnsavedEdits();
+    private editCount;
     onBeforeUnload(event: BeforeUnloadEvent): void;
     authState: AuthState;
     authUser: AuthUser;
@@ -218,12 +220,14 @@ export declare class DashboardPageComponent extends PageComponent implements IDa
     autoHideActive(): boolean;
     /**
      * One rule, so the timing is always the same: the bar leaves
-     * AUTO_HIDE_DELAY_MS after the pointer last left it (or after a tap on the
-     * top edge, which has no "leave"). While a menu, select list or popover
+     * AUTO_HIDE_DELAY_MS after the pointer last left it. A touch has no "leave":
+     * the bar leaves TOUCH_HIDE_DELAY_MS after the last touch on it or on the
+     * top edge, time enough to find a button with a finger. While a menu, select list or popover
      * opened from it is on screen the countdown waits, and starts again in full
      * once that closes. Tooltips do not count.
      */
     private static readonly AUTO_HIDE_DELAY_MS;
+    private static readonly TOUCH_HIDE_DELAY_MS;
     private lastToolbarTouch;
     private recentTouch;
     /** A touch on the bar (or on the top edge): count down from this touch. */

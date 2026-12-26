@@ -22,6 +22,8 @@ interface Gauge {
     limits: KeyLimits;
     state: 'ok' | 'warning' | 'critical' | 'none';
 }
+/** The next round number up, for the end of a scale. */
+export declare const niceScale: (value: number) => number;
 /** Sensor gauges: each data key's latest value (velocity and acceleration
  *  per axis, temperature, sound level…) on a gauge whose green, amber and red
  *  bands are that sensor's own operational / warning / critical limits (the

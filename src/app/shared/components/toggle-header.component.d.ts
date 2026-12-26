@@ -12,6 +12,8 @@ export interface ToggleHeaderOption {
     value: any;
     error$?: Observable<string>;
     isDisabled?: () => boolean;
+    isMarked?: () => boolean;
+    markTooltip?: () => string;
     disabledTooltip?: () => string;
 }
 export type ToggleHeaderAppearance = 'fill' | 'fill-invert' | 'fill-on-primary' | 'stroked';
@@ -22,13 +24,15 @@ export declare class ToggleOption implements OnChanges, OnDestroy {
     error: string;
     disabled: boolean;
     disabledTooltip: string;
+    marked: boolean;
+    markTooltip: string;
     currentError: ReplaySubject<string>;
     get viewValue(): string;
     constructor(_element: ElementRef<HTMLElement>);
     ngOnChanges(changes: SimpleChanges): void;
     ngOnDestroy(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<ToggleOption, never>;
-    static ɵdir: i0.ɵɵDirectiveDeclaration<ToggleOption, "tb-toggle-option", never, { "value": { "alias": "value"; "required": false; }; "error": { "alias": "error"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "disabledTooltip": { "alias": "disabledTooltip"; "required": false; }; }, {}, never, never, false, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ToggleOption, "tb-toggle-option", never, { "value": { "alias": "value"; "required": false; }; "error": { "alias": "error"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "disabledTooltip": { "alias": "disabledTooltip"; "required": false; }; "marked": { "alias": "marked"; "required": false; }; "markTooltip": { "alias": "markTooltip"; "required": false; }; }, {}, never, never, false, never>;
 }
 export declare abstract class _ToggleBase extends PageComponent implements AfterContentInit, OnDestroy {
     protected store: Store<AppState>;

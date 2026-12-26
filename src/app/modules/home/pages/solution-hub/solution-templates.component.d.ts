@@ -23,6 +23,9 @@ export declare class SolutionTemplatesComponent implements OnInit {
     searchMode: boolean;
     loading: boolean;
     searchInput: ElementRef<HTMLInputElement>;
+    private readonly theme;
+    /** Template pictures follow the theme. */
+    private readonly dark;
     constructor(solutionService: SolutionService, router: Router, route: ActivatedRoute, dialog: MatDialog, translate: TranslateService);
     ngOnInit(): void;
     setKind(k: SolutionHubKind): void;

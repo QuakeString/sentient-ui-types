@@ -102,6 +102,8 @@ export interface WidgetTypeParameters {
     displayRpcMessageToast?: boolean;
     targetDeviceOptional?: boolean;
     supportsUnitConversion?: boolean;
+    /** The widget can be as tall as what it shows ("Fit to content"). */
+    fitContent?: boolean;
     additionalWidgetActionTypes?: WidgetActionType[];
 }
 export interface WidgetControllerDescriptor {
@@ -519,6 +521,9 @@ export interface WidgetConfig {
     mobileHide?: boolean;
     mobileHeight?: number;
     mobileOrder?: number;
+    /** As tall as its content instead of the grid rows it was given; the widgets
+     *  below move along. Off by default. */
+    fitContent?: boolean;
     color?: ThemeAwareColor;
     backgroundColor?: ThemeAwareColor;
     /** Card background gradient; when set it is drawn instead of backgroundColor. */

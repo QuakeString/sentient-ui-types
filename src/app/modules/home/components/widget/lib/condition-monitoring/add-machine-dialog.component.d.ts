@@ -8,7 +8,9 @@ import { AppState } from '@core/core.state';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityId } from '@shared/models/id/entity-id';
-import { Axis, BearingSearchRow, CreatedMachine, FreeSensor, MachineArea, PlacementMachine } from './condition-monitoring.models';
+import { Axis, BearingSearchRow, CreatedMachine, FreeSensor, MachineArea, PlacementMachine, ZonePreset } from './condition-monitoring.models';
+import { SensorPlace } from './sensor-places.component';
+import { ZoneLimits } from './zone-limits.component';
 import * as i0 from "@angular/core";
 /** A sensor the caller already knows (a sensor wizard that just made it). */
 export interface AddMachineSensor {
@@ -30,7 +32,11 @@ export interface AddMachineDialogData {
         name: string;
         machineType?: string;
         usedMountPoints?: string[];
+        /** Places that wait for their sensor. */
+        openMountPoints?: string[];
     };
+    /** The place the first sensor sits on (picked on the drawing). */
+    mountPoint?: string;
     /** Sensors to start with. */
     sensors?: AddMachineSensor[];
     /** For sensor wizards: the user picks one of these machines or adds a new one. */
@@ -43,6 +49,7 @@ interface TargetMachine {
     name: string;
     machineType?: string | null;
     usedMountPoints?: string[];
+    openMountPoints?: string[];
 }
 export interface AddMachineDialogResult {
     /** The new machine; absent when sensors were added to an existing one. */
@@ -62,18 +69,23 @@ declare class SensorRow {
     readonly custom: import("@angular/core").WritableSignal<string>;
     /** '' (sends H/V/A), an orientation ("VHA"), or one axis ("HORIZONTAL"). */
     readonly axes: import("@angular/core").WritableSignal<string>;
+    /** How the machine sounds with this sensor fitted: its healthy baseline. */
+    readonly sound: import("@angular/core").WritableSignal<Blob>;
     kindTouched: boolean;
     nameTouched: boolean;
     mountTouched: boolean;
     axesTouched: boolean;
     readonly picked: import("@angular/core").Signal<FreeSensor>;
+    /** Nobody chose anything here yet. */
+    get untouched(): boolean;
     readonly location: import("@angular/core").Signal<string>;
     readonly valid: import("@angular/core").Signal<boolean>;
 }
 /** Add machine: the few things the diagnosis needs to start, and as many
  *  sensors as the machine has. Opened from the Machines card, and by sensor
  *  wizards with the sensor they made. With `data.machine` it adds sensors to
- *  that machine. The server does the work (POST /api/machine). */
+ *  that machine. A motor, and another machine on request, has a second step for
+ *  nameplate and energy meter. The server does the work (POST /api/machine). */
 export declare class AddMachineDialogComponent extends DialogComponent<AddMachineDialogComponent, AddMachineDialogResult> implements OnInit {
     protected store: Store<AppState>;
     protected router: Router;
@@ -101,13 +113,41 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     readonly rpm: import("@angular/core").WritableSignal<number>;
     readonly powerKw: import("@angular/core").WritableSignal<number>;
     readonly bearing: import("@angular/core").WritableSignal<string>;
+    readonly classes: import("@angular/core").WritableSignal<ZonePreset[]>;
+    /** '' = picked from the rated power. */
+    readonly machineClass: import("@angular/core").WritableSignal<string>;
+    readonly limits: import("@angular/core").WritableSignal<ZoneLimits>;
+    readonly ownLimits: import("@angular/core").Signal<boolean>;
     readonly rows: import("@angular/core").WritableSignal<SensorRow[]>;
     readonly free: import("@angular/core").WritableSignal<FreeSensor[]>;
     readonly freeLoading: import("@angular/core").WritableSignal<boolean>;
     readonly bearings: import("@angular/core").WritableSignal<BearingSearchRow[]>;
     readonly saving: import("@angular/core").WritableSignal<boolean>;
     readonly error: import("@angular/core").WritableSignal<string>;
+    readonly machineValid: import("@angular/core").Signal<boolean>;
+    /** Only a new machine added from a card has the electrical step. */
+    readonly canElectrical: boolean;
+    /** 1: machine and sensors, 2: electrical. */
+    readonly step: import("@angular/core").WritableSignal<1 | 2>;
+    readonly step2Opened: import("@angular/core").WritableSignal<boolean>;
+    /** The switch of a machine that is not a motor. */
+    readonly electricalOn: import("@angular/core").WritableSignal<boolean>;
+    readonly electrical: import("@angular/core").Signal<boolean>;
+    readonly electricalForm: import("@angular/forms").FormGroup<any>;
+    readonly electricalValid: import("@angular/core").WritableSignal<boolean>;
     readonly valid: import("@angular/core").Signal<boolean>;
+    /** The readings of the chosen meter are being looked up. */
+    private matching;
+    /** Add was pressed meanwhile: it goes on when they are there. */
+    private saveAfter;
+    /** The drawing: places with a sensor, and the rows of this dialog by their number. */
+    readonly places: import("@angular/core").Signal<SensorPlace[]>;
+    /** At the machine with a phone: how it sounds today goes with the sensor. */
+    readonly canRecord: boolean;
+    readonly soundSeconds = 10;
+    private readonly attributes;
+    private readonly injector;
+    private readonly host;
     private touched;
     private readonly api;
     private readonly sensorSearch$;
@@ -117,12 +157,19 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     hasUnsavedChanges(): boolean;
     /** Any edit: closing asks first, and an old error goes away. */
     edited(): void;
+    /** One value in both steps. */
+    setPower(kw: number | null): void;
+    go(step: number): void;
+    setMatching(on: boolean): void;
     setPlant(value: string | EntityId | null): void;
     setExisting(existing: boolean): void;
     setTarget(id: string): void;
     setName(name: string): void;
     setType(type: string): void;
     addRow(): void;
+    /** A place on the drawing: the row nobody filled in yet moves there, else
+     *  another sensor is added there. */
+    pickPlace(mount: string): void;
     removeRow(row: SensorRow): void;
     setKind(row: SensorRow, kind: SensorKind): void;
     typeSensor(row: SensorRow, value: FreeSensor | string): void;
@@ -137,7 +184,10 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     typeBearing(value: string | BearingSearchRow): void;
     openBearings(): void;
     save(finishSetup: boolean): void;
+    private send;
     cancel(): void;
+    /** The recordings go to their sensors, as the healthy baseline to compare with. */
+    private saveSounds;
     private toMachine;
     private toInput;
     private locationLabel;

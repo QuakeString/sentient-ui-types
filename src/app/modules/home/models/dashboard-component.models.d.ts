@@ -77,6 +77,8 @@ export interface IDashboardComponent {
     resumeChangeNotifications(): any;
     notifyLayoutUpdated(): any;
     recreateWidgets?(): void;
+    isAutofillHeight?(): boolean;
+    contentHeightChanged?(now?: boolean): void;
     notifyRuntimeVisibilityChanged?(): void;
     /** Chunked initial mount: called per admission step so the (OnPush) dashboard
      *  re-evaluates its widget ngFor. Optional — see DashboardWidgets.doCheck. */
@@ -145,6 +147,17 @@ export declare class DashboardWidgets implements Iterable<DashboardWidget> {
     selectAll(): void;
     notifySelectionChanged(): void;
     private findWidgetById;
+    /**
+     * "Fit to content": widgets that take the height of what they show move the
+     * ones below them. Works on the saved rows and never changes them: a widget
+     * keeps the gap it was given to whatever ends right above it.
+     */
+    layoutFit(): void;
+    /** Cards on top of each other beside one tall card, saved to end at its
+     *  line: the last of the shorter column reaches down to it. */
+    private levelColumns;
+    /** The row to save for a widget dropped at row `y` of the grid on screen. */
+    savedRowAt(widget: DashboardWidget, y: number): number;
     updateRowsAndSort(): void;
     sortWidgets(): void;
 }
@@ -201,6 +214,25 @@ export declare class DashboardWidget implements GridsterItem, IDashboardWidget {
     private widthValue;
     private rowsValue;
     private colsValue;
+    /** Height (px) the widget needs to show all of its content, once measured. */
+    private contentHeight;
+    /** Rows of the tallest card beside it: a card that fits its content is no lower. */
+    rowFloor: number;
+    /** Rows the widgets that fit their content moved this one down (up: below 0). */
+    rowShift: number;
+    /** The "Fit to content" option, where the widget type supports it. */
+    get fitContent(): boolean;
+    private fitHandles;
+    /** A widget that fits its content is resized sideways only. */
+    updateFitHandles(): void;
+    /** The widget is drawn as tall as its content now (full screen has its own size). */
+    get fitting(): boolean;
+    /**
+     * Keeps the widget as tall as `content`, the element that holds everything it
+     * shows and whose height follows from that (not from the widget). Does
+     * nothing without the "Fit to content" option. Returns how to stop.
+     */
+    fitTo(content: HTMLElement): () => void;
     get mobileHide(): boolean;
     get desktopHide(): boolean;
     set gridsterItemComponent(item: GridsterItemComponentInterface);
@@ -235,11 +267,18 @@ export declare class DashboardWidget implements GridsterItem, IDashboardWidget {
     set x(_: number);
     get y(): number;
     set y(_: number);
+    /** The row as saved, without the shift of widgets that fit their content. */
+    get savedRow(): number;
     get preserveAspectRatio(): boolean;
     get cols(): number;
     set cols(cols: number);
     get rows(): number;
     set rows(rows: number);
+    /** Grid rows of the measured content; whole ones while editing, where the
+     *  grid snaps to cells. */
+    private get fitRows();
+    /** The height as saved. */
+    get savedRows(): number;
     get sizeX(): number;
     set sizeX(sizeX: number);
     get sizeY(): number;
@@ -256,5 +295,6 @@ export declare class DashboardWidget implements GridsterItem, IDashboardWidget {
     get dragEnabled(): boolean;
     get resizeEnabled(): boolean;
     get widgetOrder(): number;
+    /** Saves where the widget was dropped, given in cells of the grid on screen. */
     updatePosition(x: number, y: number): void;
 }

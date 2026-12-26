@@ -34,6 +34,12 @@ export declare class BreadcrumbService {
     private setActiveComponent;
     private update;
     /**
+     * A crumb that was at the same place before keeps its id, and with it its
+     * element: switching the tab of a dashboard only changes a query parameter,
+     * and the trail must not be drawn anew for it.
+     */
+    private keepIds;
+    /**
      * Drops a parent crumb the side menu no longer puts the page under. Routes
      * keep their old nesting when the menu is regrouped (recipes are still at
      * /features/recipes, device profiles at /profiles/deviceProfiles), so the
