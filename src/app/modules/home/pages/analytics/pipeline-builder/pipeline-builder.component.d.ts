@@ -182,7 +182,6 @@ export declare class PipelineBuilderComponent implements OnInit, OnDestroy {
     onRevertEdgeEdit(): void;
     onEdgeDetailsDrawerClosed(): void;
     get isEditingIONode(): boolean;
-    get isEditingOutputNode(): boolean;
     getEditingNodeDef(): PipelineNodeDefinition | undefined;
     getEditingNodeSubtitle(): string;
     getNodeHelpDetails(): string;

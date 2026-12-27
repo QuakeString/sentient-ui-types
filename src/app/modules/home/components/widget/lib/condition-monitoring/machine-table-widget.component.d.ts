@@ -7,12 +7,15 @@ interface TableRow {
     machine: FleetMachine;
     area: string;
     type: string;
+    icon: string;
     score: number | null;
     color: string;
     change: string;
     fault: string;
     /** Nothing wrong, or nothing known. */
     quiet: boolean;
+    /** Its level is not judged: no vibration limits are set. */
+    noLimits: boolean;
     critical: string;
     soon: boolean;
     uptime: string;

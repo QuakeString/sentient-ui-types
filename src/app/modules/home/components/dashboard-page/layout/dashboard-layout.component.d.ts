@@ -82,6 +82,7 @@ export declare class DashboardLayoutComponent extends PageComponent implements I
     ngOnDestroy(): void;
     private initHotKeys;
     private loadDashboardStyle;
+    prepareState(widgetIds: Set<string>): void;
     reload(): void;
     recreateWidgets(): void;
     resetHighlight(): void;

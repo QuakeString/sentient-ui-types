@@ -8,7 +8,8 @@ import { AppState } from '@core/core.state';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityId } from '@shared/models/id/entity-id';
-import { Axis, BearingSearchRow, CreatedMachine, FreeSensor, MachineArea, PlacementMachine, ZonePreset } from './condition-monitoring.models';
+import { MachineFieldValues } from './machine-type-fields.component';
+import { Axis, BearingSearchRow, CreatedMachine, FreeSensor, MachineArea, PlacementMachine, SetupLimits, ZonePreset } from './condition-monitoring.models';
 import { SensorPlace } from './sensor-places.component';
 import { ZoneLimits } from './zone-limits.component';
 import * as i0 from "@angular/core";
@@ -93,7 +94,6 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     dialogRef: MatDialogRef<AddMachineDialogComponent, AddMachineDialogResult>;
     private translate;
     private destroyRef;
-    readonly machineTypes: string[];
     readonly mountPoints: string[];
     readonly orientations: string[];
     readonly singleAxes: Axis[];
@@ -110,6 +110,31 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     readonly area: import("@angular/core").WritableSignal<string>;
     readonly newArea: import("@angular/core").WritableSignal<string>;
     readonly machineType: import("@angular/core").WritableSignal<string>;
+    readonly subtype: import("@angular/core").WritableSignal<string>;
+    readonly typeInfo: import("@angular/core").Signal<import("./machine-types").MachineTypeInfo>;
+    /** Blades, teeth, gear ratio…; they stay when the type changes and count where it has them. */
+    readonly typeValues: import("@angular/core").WritableSignal<MachineFieldValues>;
+    readonly hasTypeFields: import("@angular/core").Signal<boolean>;
+    /** The ISO limits do not cover it: it starts without vibration limits. */
+    readonly noIso: import("@angular/core").Signal<boolean>;
+    readonly shaftHeightMm: import("@angular/core").WritableSignal<number>;
+    readonly foundation: import("@angular/core").WritableSignal<string>;
+    readonly orientation: import("@angular/core").WritableSignal<string>;
+    readonly drivenBy: import("@angular/core").WritableSignal<string>;
+    readonly drivers: string[];
+    readonly foundations: string[];
+    readonly arrangements: string[];
+    readonly maxShaftHeight = 3000;
+    readonly shaftHeight: import("@angular/core").Signal<boolean>;
+    readonly pistonCompressor: import("@angular/core").Signal<boolean>;
+    /** The support decides between two standards for a fan. */
+    readonly fan: import("@angular/core").Signal<boolean>;
+    /** What the server says about the class and its limits; null while it is asked. */
+    readonly limitsNow: import("@angular/core").WritableSignal<SetupLimits>;
+    /** The class it starts with when none is picked. */
+    readonly startClass: import("@angular/core").Signal<string>;
+    /** What to know about the type: a key of condition-monitoring.type-notes. */
+    readonly typeNote: import("@angular/core").Signal<"" | "slow" | "vibrates" | "own-limits" | "too-large">;
     readonly rpm: import("@angular/core").WritableSignal<number>;
     readonly powerKw: import("@angular/core").WritableSignal<number>;
     readonly bearing: import("@angular/core").WritableSignal<string>;
@@ -165,7 +190,11 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     setExisting(existing: boolean): void;
     setTarget(id: string): void;
     setName(name: string): void;
-    setType(type: string): void;
+    useClass({ id, subtype }: {
+        id: string;
+        subtype?: string;
+    }): void;
+    setType(type: string, subtype?: string): void;
     addRow(): void;
     /** A place on the drawing: the row nobody filled in yet moves there, else
      *  another sensor is added there. */
@@ -188,6 +217,12 @@ export declare class AddMachineDialogComponent extends DialogComponent<AddMachin
     cancel(): void;
     /** The recordings go to their sensors, as the healthy baseline to compare with. */
     private saveSounds;
+    /** What picks the class beside type and power. */
+    private classFields;
+    /** The setup it would start with, as far as its limits go. */
+    private readonly forLimits;
+    /** The limits of the class picked, else of the one it starts with. */
+    private watchLimits;
     private toMachine;
     private toInput;
     private locationLabel;

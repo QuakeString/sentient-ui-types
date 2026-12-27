@@ -1,3 +1,4 @@
+import { SensorPlace } from './sensor-places.component';
 import { EventEmitter } from '@angular/core';
 import * as i0 from "@angular/core";
 /** One spot on the train drawing. */
@@ -17,6 +18,10 @@ interface TrainBody {
  *  measurement point are marked. Used in phone commissioning. */
 export declare class MountPointPickerComponent {
     set machineType(t: string);
+    type: string;
+    /** The machine has a drawing of its own with other places than the two bearings. */
+    get own(): boolean;
+    get ownPlaces(): SensorPlace[];
     value: string | null;
     /** Mount points other measurement points already use. */
     used: string[];

@@ -13,6 +13,7 @@ export declare class RoleService {
     getRoles(pageLink: PageLink, config?: RequestConfig): Observable<PageData<Role>>;
     getRole(roleId: string, config?: RequestConfig): Observable<Role>;
     saveRole(role: Role, config?: RequestConfig): Observable<Role>;
+    getShareRole(level: 'READ' | 'WRITE', config?: RequestConfig): Observable<Role>;
     deleteRole(roleId: string, config?: RequestConfig): Observable<Object>;
     saveGroupPermission(request: SaveGroupPermissionRequest, config?: RequestConfig): Observable<GroupPermission>;
     deleteGroupPermission(groupPermissionId: string, config?: RequestConfig): Observable<Object>;

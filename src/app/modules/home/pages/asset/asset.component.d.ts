@@ -48,6 +48,8 @@ export declare class AssetComponent extends EntityComponent<AssetInfo> {
     ngOnInit(): void;
     private initOwnerAndGroups;
     hideDelete(): boolean;
+    /** A user who may only read this entity cannot give it to another owner or group. */
+    hideManageOwner(): boolean;
     isAssignedToCustomer(entity: AssetInfo): boolean;
     displayOwnerFn: (value: any) => string;
     onOwnerFocus(): void;

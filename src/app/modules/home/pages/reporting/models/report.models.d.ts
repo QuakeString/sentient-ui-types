@@ -448,6 +448,8 @@ export interface TimeWindowConfig {
     startTime?: number;
     endTime?: number;
 }
+/** File name of a new template's reports: the template's name and the time of the run. */
+export declare const DEFAULT_REPORT_NAME_PATTERN = "${templateName} %d{yyyy-MM-dd HH-mm}";
 export declare function getDefaultReportTemplate(): ReportTemplate;
 export declare function getDefaultReportSectionConfig(): ReportSectionConfig;
 export declare function extractId(id: EntityId | ReportTemplateId | string | undefined): string | undefined;

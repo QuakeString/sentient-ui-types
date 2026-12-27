@@ -11,6 +11,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ImportExportService } from '@shared/import-export/import-export.service';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
+import { PermissionService } from '@core/services/permission.service';
 import { EntityGroupTableConfigService } from '@home/services/entity-group-table-config.service';
 import * as i0 from "@angular/core";
 export declare class EntityWithGroupsComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -25,6 +26,7 @@ export declare class EntityWithGroupsComponent implements OnInit, AfterViewInit,
     private cd;
     private groupTableService;
     private importExport;
+    private permissionService;
     private destroy$;
     private readonly groupTypeIcons;
     entitiesTableConfig: EntityTableConfig<BaseData<HasId>>;
@@ -44,7 +46,7 @@ export declare class EntityWithGroupsComponent implements OnInit, AfterViewInit,
     private cachedGroups;
     updateBreadcrumbs: EventEmitter<void>;
     tabGroupEl: ElementRef;
-    constructor(route: ActivatedRoute, translate: TranslateService, datePipe: DatePipe, entityGroupService: EntityGroupService, router: Router, dialog: MatDialog, http: HttpClient, store: Store<AppState>, cd: ChangeDetectorRef, groupTableService: EntityGroupTableConfigService, importExport: ImportExportService);
+    constructor(route: ActivatedRoute, translate: TranslateService, datePipe: DatePipe, entityGroupService: EntityGroupService, router: Router, dialog: MatDialog, http: HttpClient, store: Store<AppState>, cd: ChangeDetectorRef, groupTableService: EntityGroupTableConfigService, importExport: ImportExportService, permissionService: PermissionService);
     ngOnInit(): void;
     ngOnDestroy(): void;
     ngAfterViewInit(): void;

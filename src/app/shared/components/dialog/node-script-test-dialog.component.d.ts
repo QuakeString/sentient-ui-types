@@ -59,6 +59,7 @@ export declare class NodeScriptTestDialogComponent extends DialogComponent<NodeS
     ngAfterViewInit(): void;
     private initSplitLayout;
     isErrorState(control: UntypedFormControl | null, form: FormGroupDirective | NgForm | null): boolean;
+    hasUnsavedChanges(): boolean;
     cancel(): void;
     test(): void;
     private testNodeScript;

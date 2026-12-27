@@ -108,6 +108,7 @@ export declare class FleetHeatmapWidgetComponent extends FleetWidgetBase impleme
     groups: TileGroup[];
     colorBy: 'score' | 'risk' | 'rul';
     view: 'tiles' | 'list';
+    readonly typeIcon: (type?: string | null) => string;
     readonly listColumns: string[];
     kpi: {
         machines: number;
@@ -150,6 +151,7 @@ export declare class FleetHeatmapWidgetComponent extends FleetWidgetBase impleme
     stateText(m: FleetMachine): string;
     /** A tile that needs someone: outlined and tinted in its colour. */
     alert(m: FleetMachine): boolean;
+    noLimits(m: FleetMachine): boolean;
     shownTiles(g: TileGroup): FleetMachine[];
     isUnfolded(g: TileGroup): boolean;
     unfold(g: TileGroup): void;

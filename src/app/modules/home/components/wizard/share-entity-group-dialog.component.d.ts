@@ -49,7 +49,9 @@ export declare class ShareEntityGroupDialogComponent extends DialogComponent<Sha
     private clearRoleInput;
     cancel(): void;
     share(): void;
-    private getSelectedRoleIds;
+    canShare(): boolean;
+    private selectedUserGroupIds;
+    private rolesToGrant;
     private loadCustomerUserGroups;
     static ɵfac: i0.ɵɵFactoryDeclaration<ShareEntityGroupDialogComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<ShareEntityGroupDialogComponent, "tb-share-entity-group-dialog", never, {}, {}, never, never, false, never>;

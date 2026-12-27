@@ -32,6 +32,8 @@ export declare class EntityViewComponent extends EntityComponent<EntityViewInfo>
     constructor(store: Store<AppState>, translate: TranslateService, entityValue: EntityViewInfo, entitiesTableConfigValue: EntityTableConfig<EntityViewInfo>, fb: UntypedFormBuilder, cd: ChangeDetectorRef, entityGroupService: EntityGroupService);
     ngOnInit(): void;
     hideDelete(): boolean;
+    /** A user who may only read this entity cannot give it to another owner or group. */
+    hideManageOwner(): boolean;
     isAssignedToCustomer(entity: EntityViewInfo): boolean;
     buildForm(entity: EntityViewInfo): UntypedFormGroup;
     updateForm(entity: EntityViewInfo): void;

@@ -115,6 +115,10 @@ export interface MeasurementPoint {
     shaft?: string;
     /** Names of the machine's bearings this sensor sits on (up to three). */
     bearings?: string[];
+    /** An axial point on a thrust bearing: its level is judged like a radial one. */
+    thrustBearing?: boolean;
+    /** Part of a piston compressor it sits on. */
+    part?: string;
 }
 export type FlowUnit = 'm3/h' | 'l/s' | 'gpm';
 export type PressureUnit = 'bar' | 'kpa' | 'psi' | 'm';
@@ -319,6 +323,8 @@ export declare const phaseColors: (dark: boolean) => string[];
 export declare const pumpStateColor: (s?: PumpState) => string;
 export interface MachineModel {
     machineType?: string;
+    /** Design of the type, for example "centrifugal". */
+    subtype?: string;
     /** Rated power (kW), for the ISO class. */
     powerKw?: number;
     role?: string;
@@ -336,6 +342,12 @@ export interface MachineModel {
     lubrication?: string;
     /** Tailors the misalignment advice. */
     coupling?: string;
+    /** Shaft height of the motor or generator, mm. */
+    shaftHeightMm?: number;
+    /** What drives a generator: engine, turbine or other. */
+    drivenBy?: string;
+    /** ISO 20816-9 class of the gearbox beside the machine. */
+    gearboxClass?: string;
     rpm?: number;
     rpmKey?: string;
     lineFrequencyHz?: number;
@@ -458,18 +470,56 @@ export interface KinematicsResult {
         estimated: boolean;
     } | null)[];
 }
+/** What a level is measured in. */
+export type LevelQuantity = 'velocity' | 'displacement' | 'acceleration' | 'displacementPeakToPeak';
+/** Zone boundaries of a quantity judged beside the velocity. */
+export interface QuantityLimits {
+    quantity: LevelQuantity;
+    boundaries: (number | null)[];
+    /** Judged only on a shaft below 600 rpm. */
+    slowOnly: boolean;
+}
 export interface ZonePreset {
     id: string;
     name: string;
     standard: string;
     quantity: string;
     unit: string;
-    /** Where zones B, C and D begin; empty for a `custom` class. */
-    boundaries: number[];
+    /** Where zones B, C and D begin; empty for a `custom` class, null where the standard gives no limit. */
+    boundaries: (number | null)[];
+    /** Limits of the other quantities the standard judges. */
+    more?: QuantityLimits[];
     zones: string[];
     description: string;
     /** The standard gives this class no limits: the machine setup brings its own. */
     custom?: boolean;
+}
+/** Limits of a part of the machine, or of what stands beside it. */
+export interface PartLimits {
+    part: string;
+    zones: ZonePreset;
+}
+/** `POST /api/machine/limits`: what a setup, saved or not, is judged by. */
+export interface SetupLimits {
+    /** The class a new machine with this setup starts with. */
+    startClass?: string | null;
+    zones?: ZonePreset | null;
+    /** Why its standard does not cover the machine (`condition-monitoring.outside-iso-reason`). */
+    outsideIso?: string | null;
+    /** Classes made for this kind of machine, while it is judged by another. */
+    suggested: string[];
+    /** The subtype these classes need, while the setup names none. */
+    suggestedSubtype?: string;
+    /** Each part of a piston compressor. */
+    parts: PartLimits[];
+    /** motor, gearbox or generator, judged by limits of their own. */
+    beside: PartLimits[];
+    points: {
+        zones?: ZonePreset | null;
+        levelJudged: boolean;
+        everyAxis: boolean;
+        outsideIso?: string;
+    }[];
 }
 export interface LimitPair {
     warning: number;
@@ -523,7 +573,76 @@ export interface Evidence {
     /** true: envelope spectrum (g); false: velocity spectrum (mm/s); absent on evidence stored before the flag. */
     envelope?: boolean;
 }
+/** A level that jumped between two readings and stayed there. */
+export interface LevelStep {
+    /** First reading of the new level, last one of the old. */
+    ts: number;
+    lastBefore: number;
+    before: number;
+    after: number;
+    /** The change that counts: a quarter of the limit of zone C. */
+    limit: number;
+    direction: 'up' | 'down';
+    /** One line made it, all of them by the same share, or several. */
+    mover?: {
+        kind: 'line' | 'all' | 'several';
+        markerId?: string;
+        label?: string;
+        hz?: number;
+    };
+}
+export interface SuddenChange extends LevelStep {
+    rpm?: number;
+    /** Work order finished at that time. */
+    workOrder?: {
+        id: string;
+        code: string;
+        title: string;
+        ts: number;
+    };
+}
+/** The level a person took as the usual one after a sudden change. */
+export interface AcceptedLevel {
+    point: string;
+    deviceId: string;
+    key: string;
+    stepTs: number;
+    before: number;
+    level: number;
+    ts: number;
+    userName: string;
+    reason: string;
+}
+/** How far a bearing's damage has gone. */
+export interface DamageStage {
+    /** 1 to 4; none: see `unknown`. */
+    stage?: number;
+    unknown?: 'no-envelope' | 'uncertain-bearing';
+    /** Each stage and when it was first seen. */
+    reached?: {
+        stage: number;
+        ts: number;
+    }[];
+    /** Acceleration against that of the healthy bearing. */
+    levelRatio?: number;
+}
+/** Phase between the two sides of the coupling at running speed. */
+export interface CouplingPhase {
+    between: [string, string];
+    axis: Axis;
+    /** 0..180. */
+    diffDeg: number;
+    captureTs: number;
+    captures: number;
+}
 export interface Finding {
+    /** Only heard here: the place where it is stronger. */
+    strongestAt?: string;
+    damage?: DamageStage;
+    couplingPhase?: CouplingPhase;
+    /** Both sides of the coupling: recorded together, they tell unbalance from misalignment. */
+    recordTogether?: [string, string];
+    change?: SuddenChange;
     /** Not judged now, but its alarm stands: the reading it was last seen in. */
     lastSeen?: number;
     fault: string;
@@ -543,6 +662,19 @@ export interface DiagnosisResult {
     zone?: string;
     /** The overall level the zone and score were taken from. */
     overall?: number;
+    /** The levels judged beside it: µm RMS, m/s² RMS, µm peak to peak. */
+    displacement?: number;
+    acceleration?: number;
+    displacementPeakToPeak?: number;
+    /** Which of them the zone comes from, when more than one was judged. */
+    zoneBy?: LevelQuantity;
+    /** Name of the class the zone comes from. */
+    zoneClass?: string;
+    /** false: the level is shown, but counts for no zone, score or level alarm. */
+    levelJudged?: boolean;
+    /** The recording is too short for the slow vibration that counts here. */
+    recordingTooShort?: boolean;
+    recordingSeconds?: number;
     score?: {
         score: number;
         deductions: ScoreDeduction[];
@@ -578,12 +710,24 @@ export interface MachineDiagnosis {
         index: number;
         point: MeasurementPoint;
         result: DiagnosisResult;
+        /** Its limits, where they are not the machine's. */
+        zones?: ZonePreset;
+        outsideIso?: string;
+        acceptedLevel?: AcceptedLevel;
     }[];
+    /** Steps of the level that stand, one per measurement point. */
+    suddenChanges?: (LevelStep & {
+        point: string;
+        deviceId: string;
+        key: string;
+    })[];
     missing: MissingField[];
     /** The setup's zone preset id. */
     zonePreset?: string;
     /** The zones the machine is judged by, with its own limits where the standard has none. */
     zones?: ZonePreset;
+    /** Why its standard does not cover the machine: the limits are a guide then. */
+    outsideIso?: string;
     /** Overall levels below this mean the machine is standing. */
     idleBelow?: number;
     /** Pump energy and efficiency, when the setup has a pump section. */
@@ -979,6 +1123,8 @@ export declare const ACT_WITHIN_DAYS = 14;
  *    gear finding;
  *  - fine: running without any of these. */
 export declare const machineUrgency: (m: FleetMachine) => MachineUrgency;
+/** Measured, but without vibration limits: its health score says nothing about its level. */
+export declare const withoutLimits: (m: FleetMachine) => boolean;
 /** All open work orders of these machines: the one count every card shows. */
 export declare const openOrderCount: (machines: OverviewMachine[]) => number;
 /** What a setup still needs, in words: "Machine class, Bearings, Sensor at Motor DE". */
@@ -1002,6 +1148,13 @@ export interface MachineSensorInput {
     soundKey?: string;
 }
 export interface NewMachine {
+    /** Design of the type, for example "screw". */
+    subtype?: string;
+    vanes?: number;
+    passElements?: PassElement[];
+    gears?: GearStage[];
+    shafts?: Shaft[];
+    belt?: Belt;
     name: string;
     areaId?: string;
     /** Created under the plant when it has no area of this name. */
@@ -1009,6 +1162,10 @@ export interface NewMachine {
     machineType: string;
     rpm: number;
     powerKw?: number;
+    shaftHeightMm?: number;
+    foundation?: string;
+    orientation?: string;
+    drivenBy?: string;
     /** Designation of the drive-end bearing. */
     bearing?: string;
     zonePreset?: string;
@@ -1213,6 +1370,11 @@ export declare class ConditionMonitoringApi {
     private http;
     constructor(http: HttpClient);
     zonePresets(): Observable<ZonePreset[]>;
+    /** Takes the level after the sudden change of `ts` as the usual one. */
+    acceptLevel(machine: EntityId, ts: number, reason: string): Observable<{
+        accepted: AcceptedLevel[];
+    }>;
+    setupLimits(model: MachineModel): Observable<SetupLimits>;
     searchBearings(text: string, limit?: number): Observable<BearingSearchRow[]>;
     sensorCommand(deviceId: string, command: 'reboot' | 'syncTime'): Observable<{
         command: string;

@@ -176,6 +176,7 @@ export interface InstalledSolution {
         name: string;
     }[];
     hasEmulator: boolean;
+    emulatorRunning?: boolean;
 }
 export interface PackageDependency {
     type: 'widgetType' | 'image';

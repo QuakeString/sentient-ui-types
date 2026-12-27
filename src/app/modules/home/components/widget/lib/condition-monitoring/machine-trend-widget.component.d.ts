@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, OnDestroy, OnInit } from '@angular/core';
 import { WidgetComponent } from '@home/components/widget/widget.component';
 import { CmChartBase } from './cm-chart-base';
-import { MeasurementPoint } from './condition-monitoring.models';
+import { AcceptedLevel, MeasurementPoint, SuddenChange } from './condition-monitoring.models';
 import * as i0 from "@angular/core";
 export interface MachineTrendWidgetSettings {
     kind: 'machineTrend';
@@ -11,7 +11,7 @@ export interface MachineTrendWidgetSettings {
     refreshSeconds: number;
 }
 export declare const machineTrendDefaultSettings: MachineTrendWidgetSettings;
-type Measure = 'vibration' | 'health' | 'temperature';
+type Measure = 'vibration' | 'displacement' | 'health' | 'temperature';
 /** The period in figures. */
 interface TrendFigures {
     min: number;
@@ -50,6 +50,8 @@ export declare class MachineTrendWidgetComponent extends CmChartBase implements 
     readonly pointIndex: import("@angular/core").WritableSignal<number>;
     readonly reading: import("@angular/core").WritableSignal<string>;
     private readonly keys;
+    /** The displacement is judged on some point: it has a trend of its own. */
+    readonly hasDisplacement: import("@angular/core").WritableSignal<boolean>;
     readonly figures: import("@angular/core").WritableSignal<TrendFigures>;
     readonly windows: number[];
     /** Chosen window of the moving average, hours; -1 = `ownHours`. */
@@ -60,6 +62,16 @@ export declare class MachineTrendWidgetComponent extends CmChartBase implements 
     /** Nothing is drawn: the readings do not reach back a whole window. */
     readonly tooShort: import("@angular/core").WritableSignal<boolean>;
     private average;
+    private readonly diagnosis;
+    private readonly chosen;
+    readonly canAccept: import("@angular/core").WritableSignal<boolean>;
+    readonly accepting: import("@angular/core").WritableSignal<boolean>;
+    readonly acceptFailed: import("@angular/core").WritableSignal<string>;
+    private readonly permissions;
+    /** The sudden change of what is on screen: the machine's largest, or the point's. */
+    readonly change: import("@angular/core").Signal<SuddenChange>;
+    /** The level that was accepted last, while its change is in the period. */
+    readonly accepted: import("@angular/core").Signal<AcceptedLevel>;
     /** The readings the point's sensor has sent. */
     readonly readings: import("@angular/core").Signal<{
         id: string;
@@ -69,6 +81,8 @@ export declare class MachineTrendWidgetComponent extends CmChartBase implements 
         decimals: number;
     }[]>;
     private rul;
+    /** Latest level of each point, while its remaining life has no reading yet. */
+    private levels;
     private api;
     private entity;
     private live;
@@ -82,6 +96,7 @@ export declare class MachineTrendWidgetComponent extends CmChartBase implements 
     /** A velocity: it has a critical limit. */
     private get limited();
     selectPoint(i: number): void;
+    acceptLevel(reason: string): void;
     setReading(id: string): void;
     /** The chart has too many steps for so short a window. */
     tooFine(hours: number): boolean;

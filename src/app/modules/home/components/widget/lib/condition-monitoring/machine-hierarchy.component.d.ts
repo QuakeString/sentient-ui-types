@@ -142,6 +142,7 @@ export declare class MachineHierarchyComponent {
         text: string;
         hint: string;
     }>;
+    machineIcon(n: TreeNode): string;
     typeText(n: TreeNode): string;
     /** "WO-1 · In progress". */
     orderText(m: OverviewMachine): string;

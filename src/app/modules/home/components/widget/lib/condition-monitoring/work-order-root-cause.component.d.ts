@@ -1,4 +1,5 @@
 import { WorkOrder } from './condition-monitoring.models';
+import { RemovedBearing } from './removed-bearing';
 import { RootCauseInput } from './work-order.models';
 import * as i0 from "@angular/core";
 /** Root cause analysis of an order: the problem, a chain of whys, the root
@@ -12,6 +13,10 @@ export declare class WorkOrderRootCauseComponent {
         description: string;
     }>;
     readonly causeTypes: string[];
+    readonly bearingParts: string[];
+    readonly damageTypes: string[];
+    /** The order is about a bearing defect, or a bearing was replaced on it. */
+    readonly aboutBearing: import("@angular/core").Signal<boolean>;
     readonly maxWhys = 10;
     /** The analysis on screen; null before it is started. */
     readonly value: import("@angular/core").WritableSignal<RootCauseInput>;
@@ -29,6 +34,15 @@ export declare class WorkOrderRootCauseComponent {
     constructor();
     start(): void;
     set(part: Partial<RootCauseInput>): void;
+    causesOf(damage?: string): string[];
+    setBearing(part: Partial<RemovedBearing>): void;
+    /** Another type of damage: its causes to choose from, and what prevents it. */
+    setDamage(damage: string): void;
+    toggleCause(code: string): void;
+    /** The field is empty or still holds a text of ours: what people wrote stays. */
+    private ours;
+    private causeText;
+    private text;
     setWhy(i: number, text: string): void;
     addWhy(): void;
     removeWhy(i: number): void;

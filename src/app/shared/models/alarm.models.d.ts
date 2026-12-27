@@ -125,5 +125,7 @@ export declare class AlarmQueryV2 {
     constructor(entityId: EntityId, pageLink: TimePageLink, alarmFilter: AlarmFilter);
     toQuery(): string;
 }
+/** The alarm's device or asset by name, with its label behind when it says something else. */
+export declare const alarmOriginatorText: (alarm: Pick<AlarmInfo, "originatorName" | "originatorLabel">) => string;
 export declare const getUserDisplayName: (alarmAssignee: AlarmAssignee | AlarmCommentInfo) => string;
 export declare const getUserInitials: (alarmAssignee: AlarmAssignee) => string;

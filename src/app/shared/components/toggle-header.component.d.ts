@@ -58,6 +58,8 @@ export declare class ToggleHeaderComponent extends _ToggleBase implements OnInit
     showPaginationControls: boolean;
     private _showPaginationControlsChanged;
     private toggleGroupResize$;
+    /** The value changed while this was not displayed. */
+    private scrollWhenShown;
     leftPaginationEnabled: boolean;
     rightPaginationEnabled: boolean;
     private _scrollDistance;

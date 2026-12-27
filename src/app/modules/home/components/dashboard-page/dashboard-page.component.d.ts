@@ -439,6 +439,8 @@ export declare class DashboardPageComponent extends PageComponent implements IDa
     edgeReadOnly(): boolean;
     /** SENTIENT Edge: give this edge its own copy, then open it. */
     forkForEdge(): void;
+    /** Tells the widgets on screen which of them the next state has. */
+    private prepareWidgets;
     private updateLayouts;
     private updateLayout;
     private updateReuseCacheability;

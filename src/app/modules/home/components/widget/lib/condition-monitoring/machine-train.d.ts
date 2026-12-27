@@ -1,5 +1,6 @@
+import { MachineShape } from './machine-shapes';
 /** What a body of the machine train looks like from the side. */
-export type TrainShape = 'motor' | 'gearbox' | 'fan' | 'pump' | 'compressor' | 'conveyor' | 'rotor';
+export type TrainShape = 'motor' | 'gearbox' | 'fan' | 'pump' | 'compressor' | 'conveyor' | 'rotor' | MachineShape;
 export interface TrainBody {
     shape: TrainShape;
     /** Key under condition-monitoring.machine-types. */
@@ -10,6 +11,8 @@ export interface TrainBody {
 export interface TrainSpot {
     id: string;
     x: number;
+    /** Height, when it does not sit on the shaft. */
+    y?: number;
 }
 /** A side view of a machine: bodies on one shaft, with the standard places of
  *  the measurement points. Made from the machine type and the places in use. */
@@ -25,6 +28,8 @@ export interface TrainDrawing {
     spots: TrainSpot[];
     shaft: [number, number];
 }
+/** Places of the drawing every other machine had before it got its own. */
+export declare const EARLIER: string[];
 /** `places`: mount points in use, so that a train with a gearbox shows it;
  *  `belted`: a belt drives the machine, not a coupling. */
 export declare const trainDrawing: (machineType: string | undefined, places: string[], belted?: boolean) => TrainDrawing;

@@ -22,6 +22,8 @@ export declare class TbTimeSeriesChart {
     private dataItems;
     private thresholdItems;
     private hasVisualMap;
+    private dragging;
+    private updateAfterDrag;
     private visualMapSelectedRanges;
     private timeSeriesChart;
     private timeSeriesChartOptions;
@@ -61,6 +63,8 @@ export declare class TbTimeSeriesChart {
     private getYAxisIndex;
     private subscribeForEntityThresholds;
     private drawChart;
+    /** An update builds the zoom bar again, which would end a drag in it. */
+    private holdUpdatesWhileDragging;
     private updateSeriesData;
     private updateSeries;
     private updateAxes;

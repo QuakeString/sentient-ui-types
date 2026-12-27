@@ -2,6 +2,7 @@ import { ChangeDetectorRef, OnInit } from '@angular/core';
 import { WidgetComponent } from '@home/components/widget/widget.component';
 import { MachineDiagnosis, MachinePhoto, MeasurementPoint } from './condition-monitoring.models';
 import { DiagnosisWidgetBase } from './score-card-widget.component';
+import { MachineShapeInfo } from './machine-shapes';
 import { faultyPart, TrainDrawing } from './machine-train';
 import * as i0 from "@angular/core";
 /** A measurement point: one place on the machine with its highest vibration. */
@@ -17,6 +18,10 @@ export interface PointPlace {
     /** The value as shown, or a dash. */
     text: string;
     zone: string | null;
+    /** Unit of the value, where it is not mm/s. */
+    unit?: string;
+    /** The axial level when it is only shown: "Axial 3.4, not judged". */
+    note?: string;
     level: PointLevel;
 }
 /** How a value rates; `fitted` to `free`: whether a place has a sensor (setup). */
@@ -45,10 +50,11 @@ export declare class MachineTrainComponent {
     readonly faultColor: import("@angular/core").Signal<string>;
     /** Letters keep a readable size however small the drawing is. */
     readonly font: import("@angular/core").Signal<number>;
-    /** Names that would run into each other take two lines in turn. */
+    /** Names that would run into each other take another line, up to three. */
     readonly spots: import("@angular/core").Signal<{
         place: PointPlace;
         x: number;
+        y: number;
         spot: string;
         line: number;
     }[]>;
@@ -56,6 +62,11 @@ export declare class MachineTrainComponent {
     /** The fault's name over the part it belongs to, inside the drawing. */
     readonly faultX: import("@angular/core").Signal<number>;
     constructor();
+    readonly shapes: {
+        [shape: string]: MachineShapeInfo;
+    };
+    /** The shape itself when it is one of the drawn machines. */
+    known(shape: string): string | null;
     /** Top and height of the outline around a body. */
     outline(shape: string): [number, number];
     static ɵfac: i0.ɵɵFactoryDeclaration<MachineTrainComponent, never>;
@@ -114,6 +125,8 @@ export declare class MachinePointsWidgetComponent extends DiagnosisWidgetBase im
     openImageSetup(): void;
     open(p: PointPlace): void;
     private loadImage;
+    /** Units beside mm/s, where another quantity decides the zone of a point. */
+    otherUnits: string[];
     protected onDiagnosis(d: MachineDiagnosis): void;
     /** Puts the places on the drawing or the photo; what has no place goes in the list. */
     private arrange;

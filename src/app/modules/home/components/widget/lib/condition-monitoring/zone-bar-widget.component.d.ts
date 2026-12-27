@@ -25,6 +25,12 @@ interface Row {
     zone: string;
     zoneIndex: number;
     position: number;
+    bands: Band[];
+    scale: {
+        value: number;
+        at: number;
+    }[];
+    name: string;
 }
 /** Zone bar with presets: each data key's latest value placed on its
  *  bands (ISO 10816 / 20816 vibration zones, or any custom bands such as
@@ -37,12 +43,10 @@ export declare class ZoneBarWidgetComponent implements OnInit, OnDestroy {
     preset: {
         name: string;
         unit: string;
-        boundaries: number[];
+        boundaries: (number | null)[];
         zones: string[];
     } | null;
-    bands: Band[];
     rows: Row[];
-    scaleMax: number;
     message: string;
     /** Without data keys the bars show each measurement point's overall level. */
     private diagnosis;
@@ -55,7 +59,6 @@ export declare class ZoneBarWidgetComponent implements OnInit, OnDestroy {
     private useCustom;
     private buildBands;
     private updateRows;
-    bandWidth(b: Band): number;
     zoneColorOf(i: number): string;
     static ɵfac: i0.ɵɵFactoryDeclaration<ZoneBarWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<ZoneBarWidgetComponent, "st-zone-bar-widget", never, { "ctx": { "alias": "ctx"; "required": false; }; }, {}, never, never, false, never>;

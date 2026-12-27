@@ -19,6 +19,8 @@ export interface MachineRow {
     /** Days to the critical limit, when the machine is on its way there. */
     criticalDays: number | null;
     pending: boolean;
+    /** Its level is not judged: no vibration limits are set. */
+    noLimits: boolean;
     color: string;
 }
 /** Where the repair limit is marked on the level's scale, %. */

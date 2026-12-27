@@ -87,6 +87,7 @@ export declare class SchedulerPageComponent implements OnInit, AfterViewInit, On
     private searchDebounceTimer;
     private currentCalendarStart;
     private currentCalendarEnd;
+    private currentCalendarView;
     titleOverlayStyle: {
         top: number;
         left: number;

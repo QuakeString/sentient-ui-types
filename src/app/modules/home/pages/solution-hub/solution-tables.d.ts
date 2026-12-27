@@ -37,7 +37,7 @@ declare abstract class SolutionTableConfig<T> extends EntityTableConfig<Solution
     refresh(): void;
 }
 export declare class InstalledSolutionsTableConfig extends SolutionTableConfig<InstalledSolution> {
-    /** Solutions whose emulator was started from this page (the server keeps no list per solution). */
+    /** Solutions whose emulator is running. */
     private emulating;
     constructor(deps: SolutionTableDeps);
     /** The templates' current versions by id (an installed solution may have a newer one). */

@@ -29,6 +29,8 @@ export declare class DeviceComponent extends EntityComponent<DeviceInfo> {
     constructor(store: Store<AppState>, translate: TranslateService, entityValue: DeviceInfo, entitiesTableConfigValue: EntityTableConfig<DeviceInfo>, fb: UntypedFormBuilder, cd: ChangeDetectorRef, destroyRef: DestroyRef, entityGroupService: EntityGroupService);
     ngOnInit(): void;
     hideDelete(): boolean;
+    /** A user who may only read this entity cannot give it to another owner or group. */
+    hideManageOwner(): boolean;
     buildForm(entity: DeviceInfo): UntypedFormGroup;
     updateForm(entity: DeviceInfo): void;
     onDeviceIdCopied($event: any): void;

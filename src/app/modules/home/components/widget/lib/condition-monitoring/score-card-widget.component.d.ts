@@ -3,7 +3,8 @@ import { Subject } from 'rxjs';
 import { EntityId } from '@shared/models/id/entity-id';
 import { WidgetContext } from '@home/models/widget-component.models';
 import { WidgetComponent } from '@home/components/widget/widget.component';
-import { ConditionMonitoringApi, DiagnosisResult, Evidence, Finding, KeyRul, MachineDiagnosis, MeasurementPoint, PointTrend, FleetFinding } from './condition-monitoring.models';
+import { ConditionMonitoringApi, CouplingPhase, DiagnosisResult, Evidence, Finding, KeyRul, MachineDiagnosis, MeasurementPoint, PointTrend, FleetFinding, ZonePreset } from './condition-monitoring.models';
+import { JudgedLevel } from './zone-levels';
 import * as i0 from "@angular/core";
 export interface ScoreCardWidgetSettings {
     kind: 'scoreCard' | 'diagnosisPanel';
@@ -92,6 +93,22 @@ export declare class ScoreCardWidgetComponent extends DiagnosisWidgetBase {
     /** "the motor drive end" for the top finding's point. */
     get findingWhere(): string;
     private get preset();
+    /** The limits the machine's zone comes from. */
+    private get deciding();
+    /** "Outside ISO 20816-3, limits are a guide only". */
+    get outside(): {
+        text: string;
+        reason: string;
+    } | null;
+    /** Recordings that leave out the slow vibration which counts at this speed. */
+    get tooShort(): string;
+    get levels(): JudgedLevel[];
+    get levelsClass(): string;
+    /** The highest level that is only shown: an axial one that is not on a thrust bearing. */
+    get notJudged(): {
+        label: string;
+        text: string;
+    } | null;
     /** The one sentence: what, where, since when, how serious. */
     get story(): string;
     /** The facts under the sentence. */
@@ -167,6 +184,14 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
     /** Days until a limit, rounded; null when not estimated. */
     days(ms?: number): number | null;
     trendIcon(dir: string): string;
+    private get ownFindings();
+    /** What the phase across the coupling says, where a finding goes by it. */
+    get couplingPhase(): CouplingPhase | undefined;
+    /** A finding waits for a recording of both sides of the coupling. */
+    get recordTogether(): boolean;
+    /** The dashboard has the machine's Sensors page. */
+    get sensorsPage(): boolean;
+    openSensors(): void;
     /** Bearing locations whose point cards are open under the bearings table. */
     openGroups: Set<string>;
     /** Changes when a location is opened or closed. */
@@ -187,6 +212,7 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
             label: string;
             risk: string;
             secondary: boolean;
+            stage?: number;
         }[];
         trend: number | null;
         state: string;
@@ -199,6 +225,9 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
         index: number;
         point: MeasurementPoint;
         result: DiagnosisResult;
+        zones?: ZonePreset;
+        outsideIso?: string;
+        acceptedLevel?: import("./condition-monitoring.models").AcceptedLevel;
     }[];
     toggle(key: string): void;
     percent(v: number): string;

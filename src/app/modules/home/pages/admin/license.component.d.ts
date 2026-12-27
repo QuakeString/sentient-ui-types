@@ -49,7 +49,7 @@ export declare class LicenseComponent extends PageComponent implements OnInit, O
     getLicenseTypeDisplay: typeof getLicenseTypeDisplay;
     getLimitDisplay: typeof getLimitDisplay;
     isUnlimited: typeof isUnlimited;
-    /** Format a byte size as KB/MB/GB. -1 → Unlimited, 0 → "Not allowed". */
+    /** Format a storage cap as KB/MB/GB. The server applies a cap only above 0, so 0 and -1 mean Unlimited. */
     formatBytes(bytes: number): string;
     /** Render a feature-flag boolean. Undefined (older license payload) → "—". */
     flagDisplay(flag: boolean | undefined): string;

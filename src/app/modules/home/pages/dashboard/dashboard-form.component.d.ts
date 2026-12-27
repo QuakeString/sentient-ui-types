@@ -24,6 +24,8 @@ export declare class DashboardFormComponent extends EntityComponent<Dashboard> {
     constructor(store: Store<AppState>, translate: TranslateService, entityValue: Dashboard, entitiesTableConfigValue: EntityTableConfig<Dashboard>, fb: UntypedFormBuilder, cd: ChangeDetectorRef, entityGroupService: EntityGroupService);
     ngOnInit(): void;
     hideDelete(): boolean;
+    /** A user who may only read this entity cannot give it to another owner or group. */
+    hideManageOwner(): boolean;
     buildForm(entity: Dashboard): UntypedFormGroup;
     updateForm(entity: Dashboard): void;
     prepareFormValue(formValue: any): any;

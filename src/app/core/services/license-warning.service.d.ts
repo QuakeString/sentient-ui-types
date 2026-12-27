@@ -3,6 +3,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { LicenseService } from '@core/http/license.service';
 import { LicenseInvalidKind } from '@shared/models/license.model';
 import { TranslateService } from '@ngx-translate/core';
+import { Store } from '@ngrx/store';
+import { AppState } from '@core/core.state';
 import * as i0 from "@angular/core";
 /**
  * Service to monitor license state and show warning popups
@@ -14,12 +16,13 @@ export declare class LicenseWarningService implements OnDestroy {
     private licenseService;
     private dialog;
     private translate;
+    private store;
     private readonly POPUP_INTERVAL_MS;
     private intervalId;
     private destroy$;
     private currentDialogRef;
     private isMonitoring;
-    constructor(licenseService: LicenseService, dialog: MatDialog, translate: TranslateService);
+    constructor(licenseService: LicenseService, dialog: MatDialog, translate: TranslateService, store: Store<AppState>);
     ngOnDestroy(): void;
     /**
      * Start monitoring license state
@@ -35,6 +38,13 @@ export declare class LicenseWarningService implements OnDestroy {
      * Check license state and show warning if needed
      */
     private checkAndShowWarning;
+    /**
+     * A system administrator without a licence is first greeted by the licence
+     * prompt that the home page opens once per browser session. While that
+     * prompt is about to open or still open, a second window behind it would
+     * block the page after the prompt is closed.
+     */
+    private licensePromptTakesOver;
     /** The reason last shown, so a closed dialog is not reopened every check. */
     private shownInvalidMessage;
     /**

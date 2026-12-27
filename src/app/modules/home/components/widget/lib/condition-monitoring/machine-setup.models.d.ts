@@ -1,7 +1,7 @@
 /** What a machine setup can say (types, mountings, sensor positions, axes),
  *  shared by the Setup page, commissioning and the Add machine dialog. */
 import { Axis, MeasurementPoint } from './condition-monitoring.models';
-export declare const MACHINE_TYPES: string[];
+export { MACHINE_TYPES } from './machine-types';
 export declare const MACHINE_ROLES: string[];
 export declare const FOUNDATIONS: string[];
 export declare const MOUNTINGS: string[];
@@ -17,9 +17,19 @@ export declare const PASS_ELEMENTS: string[];
 export declare const AXIS_ORIENTATIONS: string[];
 /** Device attribute holding the orientation; uploads of vib_x/y/z are stored under vib_h/v/a. */
 export declare const AXIS_ORIENTATION_ATTRIBUTE = "axisOrientation";
-/** The vibration standard a machine's power and support point to (as the server suggests it). */
-export declare const suggestedZonePreset: (kw: number, foundation: string, mounting: string) => string | null;
-/** Standard sensor locations offered in the pickers; "others" takes a custom name. */
+/** Class of a machine the ISO limits do not cover: no limits hold until its own are entered. */
+export declare const OWN_LIMITS = "own-limits";
+/** What drives a generator. */
+export declare const DRIVERS: string[];
+/** ISO 20816-9 classes, for the gearbox beside a machine. */
+export declare const GEARBOX_CLASSES: string[];
+/** Parts of a piston compressor a sensor can sit on; dampers and piping share their limits. */
+export declare const COMPRESSOR_PARTS: string[];
+/** Most the server takes for a shaft height, mm. */
+export declare const MAX_SHAFT_HEIGHT = 3000;
+/** Motors and generators: their class also follows the shaft height. */
+export declare const hasShaftHeight: (type: string | undefined) => boolean;
+export declare const isPistonCompressor: (type: string | undefined, subtype: string | undefined) => boolean;
 export declare const MOUNT_POINTS: string[];
 export declare const isStandardMountPoint: (v: string) => boolean;
 export declare const AXES: Axis[];

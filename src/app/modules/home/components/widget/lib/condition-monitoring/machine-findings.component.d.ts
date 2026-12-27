@@ -29,6 +29,11 @@ export declare class MachineFindingsComponent implements OnInit, OnDestroy {
             status: import("./condition-monitoring.models").WorkOrderStatus;
             team?: string;
         };
+        strongestAt?: string;
+        damage?: import("./condition-monitoring.models").DamageStage;
+        couplingPhase?: import("./condition-monitoring.models").CouplingPhase;
+        recordTogether?: [string, string];
+        change?: import("./condition-monitoring.models").SuddenChange;
         lastSeen?: number;
         fault: string;
         label: string;

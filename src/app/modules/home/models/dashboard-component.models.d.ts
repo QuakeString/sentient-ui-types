@@ -1,3 +1,4 @@
+import { RebuildWhenShown } from '@home/models/rebuild-when-shown';
 import { GridsterComponent, GridsterConfig, GridsterItem, GridsterItemComponentInterface } from 'angular-gridster2';
 import { Widget, WidgetPosition } from '@app/shared/models/widget.models';
 import { WidgetLayout, WidgetLayouts } from '@app/shared/models/dashboard.models';
@@ -130,6 +131,9 @@ export declare class DashboardWidgets implements Iterable<DashboardWidget> {
     doCheck(): void;
     private applyUpdateRecord;
     widgetLayoutsUpdated(): void;
+    /** The dashboard is about to show a state with these widgets. The others wait
+     *  from now on: what the aliases stand for next is no longer about them. */
+    prepareState(widgetIds: Set<string>): void;
     /**
      * Create every widget again from its unchanged config, so widgets redo
      * what they compute once (translated texts for "Preview in").
@@ -175,7 +179,14 @@ export declare class DashboardWidget implements GridsterItem, IDashboardWidget {
     private resizableFromLayout;
     isFullscreen: boolean;
     isReference: boolean;
-    stateHidden: boolean;
+    get stateHidden(): boolean;
+    set stateHidden(hidden: boolean);
+    private stateHiddenValue;
+    /** Its state is being left; the next check of the dashboard hides or removes it. */
+    set leaving(leaving: boolean);
+    private leavingValue;
+    /** Rebuilds of its component wait while its state is not shown. */
+    readonly rebuild: RebuildWhenShown;
     color: string;
     backgroundColor: string;
     padding: string;

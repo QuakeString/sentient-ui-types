@@ -279,19 +279,13 @@ export declare class StDataConfigComponent implements OnInit, OnChanges {
      */
     onKeySelected(column: any, key: DataKey): void;
     /**
-     * Fetch available keys from entity for autocomplete
+     * Fetch the keys offered for a column of the first datasource: the fields that
+     * fit the table, then the time series and attributes of the chosen device, or
+     * of all entities of the chosen alias.
      */
     private fetchAvailableKeys;
-    /**
-     * Fetch alarm table specific keys (alarm fields, entity fields, timeseries, attributes)
-     * Uses predefined alarmFields and entityFields from shared models
-     */
-    private fetchAlarmTableKeys;
-    /**
-     * Fetch entity table specific keys (entity fields, timeseries, attributes)
-     * Only includes common entity fields relevant for device/asset entities
-     */
-    private fetchEntityTableKeys;
+    private offeredKey;
+    private fetchDatasourceKeys;
     /**
      * Get appropriate icon for a data key based on its type
      * Used for autocomplete dropdown and chip display

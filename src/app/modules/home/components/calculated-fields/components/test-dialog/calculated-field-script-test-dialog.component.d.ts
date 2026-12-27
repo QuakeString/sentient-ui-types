@@ -47,6 +47,7 @@ export declare class CalculatedFieldScriptTestDialogComponent extends DialogComp
     constructor(store: Store<AppState>, router: Router, data: CalculatedFieldTestScriptDialogData, dialogRef: MatDialogRef<CalculatedFieldScriptTestDialogComponent, string>, dialog: MatDialog, fb: FormBuilder, destroyRef: DestroyRef, calculatedFieldService: CalculatedFieldsService);
     ngAfterViewInit(): void;
     ngOnDestroy(): void;
+    hasUnsavedChanges(): boolean;
     cancel(): void;
     onTestScript(): void;
     save(): void;

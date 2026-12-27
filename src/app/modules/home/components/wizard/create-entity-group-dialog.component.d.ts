@@ -59,7 +59,8 @@ export declare class CreateEntityGroupDialogComponent extends DialogComponent<Cr
     nextStep(): void;
     cancel(): void;
     save(): void;
-    private getSelectedRoleIds;
+    private selectedUserGroupIds;
+    private rolesToGrant;
     private loadCustomerUserGroups;
     static ɵfac: i0.ɵɵFactoryDeclaration<CreateEntityGroupDialogComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<CreateEntityGroupDialogComponent, "tb-create-entity-group-dialog", never, {}, {}, never, never, false, never>;

@@ -1,3 +1,4 @@
+import { RemovedBearing } from './removed-bearing';
 import { HttpClient } from '@angular/common/http';
 import { WritableSignal } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -36,6 +37,8 @@ export interface RootCauseInput {
     causeType?: string | null;
     rootCause: string;
     preventiveAction: string;
+    /** What the bearing that was taken out looked like. */
+    removedBearing?: RemovedBearing;
     completed: boolean;
 }
 export interface RootCause extends RootCauseInput {
@@ -103,6 +106,8 @@ export interface ReportOrder {
     closed?: number;
     repairs: string[];
     outcome?: string;
+    /** "Outer ring: Current leakage erosion (fluting)". */
+    removedBearing?: string | null;
     downtimeMinutes?: number;
     repairCheck?: RepairCheck;
 }

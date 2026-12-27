@@ -8,7 +8,8 @@ import { WidgetComponent } from '@home/components/widget/widget.component';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { SensorPlace } from './sensor-places.component';
-import { Axis, BearingSearchRow, FrequencyMarker, KinematicsResult, MachinePhoto, CustomFeature, MachineModel, MeasurementPoint, MissingField, PassElement, ZonePreset } from './condition-monitoring.models';
+import { Axis, BearingSearchRow, FrequencyMarker, KinematicsResult, MachinePhoto, CustomFeature, MachineModel, MeasurementPoint, MissingField, PassElement, SetupLimits, ZonePreset } from './condition-monitoring.models';
+import { MachineTypeInfo } from './machine-types';
 import { ZoneLimits } from './zone-limits.component';
 import * as i0 from "@angular/core";
 type Section = 'machine' | 'components' | 'sensors' | 'frequencies' | 'features' | 'electrical' | 'pump' | 'photos';
@@ -39,7 +40,6 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     private store;
     private cd;
     ctx: WidgetContext;
-    readonly machineTypes: string[];
     readonly roles: string[];
     readonly foundations: string[];
     readonly mountings: string[];
@@ -161,7 +161,7 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     isEditing(p: SetupPosition): boolean;
     editPosition(p: SetupPosition): void;
     /** Changes a position: all its directions together. */
-    setPosition(p: SetupPosition, field: 'name' | 'deviceId' | 'mountPoint' | 'shaft' | 'bearings', value: any): void;
+    setPosition(p: SetupPosition, field: 'name' | 'deviceId' | 'mountPoint' | 'shaft' | 'bearings' | 'part', value: any): void;
     toggleDirection(p: SetupPosition, axis: Axis): void;
     removePosition(p: SetupPosition): void;
     /** Takes a point out. Frequency bands name their points by number: the
@@ -222,6 +222,42 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     moreOpen: boolean;
     /** The essentials of a setup, each with where it is filled in. */
     get setupSteps(): SetupStep[];
+    get typeInfo(): MachineTypeInfo | undefined;
+    readonly limits: import("@angular/core").WritableSignal<SetupLimits>;
+    readonly drivers: string[];
+    readonly gearboxClasses: string[];
+    readonly compressorParts: string[];
+    readonly arrangements: string[];
+    readonly maxShaftHeight = 3000;
+    /** Another machine type was picked: its class follows once the server answered. */
+    private typeChanged;
+    /** An answer to the latest change is on its way. */
+    private limitsPending;
+    private readonly limitsIn$;
+    private limitsOf;
+    get shaftHeight(): boolean;
+    get pistonCompressor(): boolean;
+    /** A gearbox stands beside the machine, or it has a class for one. */
+    get besideGearbox(): boolean;
+    className(id: string): string;
+    useClass({ id, subtype }: {
+        id: string;
+        subtype?: string;
+    }): void;
+    /** Asks the server what the setup is judged by, after each change of it. */
+    private watchLimits;
+    /** The class follows power, support and design while the user has picked none,
+     *  and another machine type where the old class does not fit the new one. */
+    private followClass;
+    /** Where the vibration limits of a position begin zone C, for its machine part. */
+    partLimits(p: SetupPosition): string;
+    /** The axial point of a position whose level counts only on a thrust bearing. */
+    axialOf(p: SetupPosition): FormGroup | undefined;
+    /** What to know about the type while it is judged without vibration limits, or turns slowly. */
+    get typeNote(): string;
+    /** Another type: a design it does not have goes, and the class follows where
+     *  the ISO limits do not cover the new one, or did not cover the old one. */
+    setType(type: string, subtype?: string): void;
     /** The class has no limits of its own: the setup asks for them. */
     ownLimits(preset: string): boolean;
     setZoneLimits(limits: ZoneLimits): void;

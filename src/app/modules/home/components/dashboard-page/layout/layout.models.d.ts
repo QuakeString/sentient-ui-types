@@ -3,6 +3,8 @@ import { Widget } from '@shared/models/widget.models';
 import { CopiedWidgetStyleInfo } from '@core/services/item-buffer.service';
 export interface ILayoutController {
     reload(): any;
+    /** The next dashboard state has these widgets. */
+    prepareState(widgetIds: Set<string>): void;
     /** Create the widgets again, e.g. after their texts' translations changed. */
     recreateWidgets?(): void;
     resetHighlight(): any;

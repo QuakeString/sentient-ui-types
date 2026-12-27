@@ -24,8 +24,6 @@ export declare class PipelineNodeConfigDialogComponent implements OnInit {
     configControl: UntypedFormControl;
     showAdvancedJson: boolean;
     get isInputNode(): boolean;
-    get isOutputNode(): boolean;
-    get isIONode(): boolean;
     get isFormValid(): boolean;
     constructor(dialogRef: MatDialogRef<PipelineNodeConfigDialogComponent>, data: PipelineNodeConfigDialogData);
     ngOnInit(): void;
