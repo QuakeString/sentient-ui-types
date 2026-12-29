@@ -8,9 +8,10 @@ import * as i6 from "@home/pages/security/authentication-dialog/whatsapp-auth-di
 import * as i7 from "@home/pages/security/authentication-dialog/backup-code-auth-dialog.component";
 import * as i8 from "@angular/common";
 import * as i9 from "@shared/shared.module";
-import * as i10 from "./security-routing.module";
+import * as i10 from "@home/components/home-components.module";
+import * as i11 from "./security-routing.module";
 export declare class SecurityModule {
     static ɵfac: i0.ɵɵFactoryDeclaration<SecurityModule, never>;
-    static ɵmod: i0.ɵɵNgModuleDeclaration<SecurityModule, [typeof i1.SecurityComponent, typeof i2.TotpAuthDialogComponent, typeof i3.SMSAuthDialogComponent, typeof i4.EmailAuthDialogComponent, typeof i5.TelegramAuthDialogComponent, typeof i6.WhatsappAuthDialogComponent, typeof i7.BackupCodeAuthDialogComponent], [typeof i8.CommonModule, typeof i9.SharedModule, typeof i10.SecurityRoutingModule], never>;
+    static ɵmod: i0.ɵɵNgModuleDeclaration<SecurityModule, [typeof i1.SecurityComponent, typeof i2.TotpAuthDialogComponent, typeof i3.SMSAuthDialogComponent, typeof i4.EmailAuthDialogComponent, typeof i5.TelegramAuthDialogComponent, typeof i6.WhatsappAuthDialogComponent, typeof i7.BackupCodeAuthDialogComponent], [typeof i8.CommonModule, typeof i9.SharedModule, typeof i10.HomeComponentsModule, typeof i11.SecurityRoutingModule], never>;
     static ɵinj: i0.ɵɵInjectorDeclaration<SecurityModule>;
 }

@@ -122,6 +122,7 @@ export declare class LimitsEditorWidgetComponent implements OnInit, OnDestroy {
     save(): void;
     hours(ms: number): number;
     private keys;
+    /** At least as fine as the reading is shown: two decimals would turn 0.014 g into 0.01 g, below normal running. */
     private round;
     private parse;
     static ɵfac: i0.ɵɵFactoryDeclaration<LimitsEditorWidgetComponent, never>;

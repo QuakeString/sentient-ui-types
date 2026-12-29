@@ -114,6 +114,7 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     message: string;
     cursor: CursorMode;
     cursorHz: number | null;
+    private keepZoom;
     focus: {
         hz: number;
         label: string;
@@ -141,6 +142,13 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     refresh(): void;
     selectPoint(i: number): void;
     setCursor(c: CursorMode): void;
+    /** The cursor changes no value, so the part of the axis that the user zoomed to stays. */
+    private renderCursor;
+    /**
+     * The highest line near a click: the pointer is hardly ever exactly on the peak,
+     * and the tenth harmonic would be ten times as far off.
+     */
+    private peakNear;
     private shareCursor;
     /** Cursor lines in Hz: harmonics of the picked frequency, or its sidebands. */
     get cursorLines(): {

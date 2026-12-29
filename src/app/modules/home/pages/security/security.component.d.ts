@@ -44,6 +44,7 @@ export declare class SecurityComponent extends PageComponent implements OnInit, 
     constructor(store: Store<AppState>, route: ActivatedRoute, translate: TranslateService, twoFaService: TwoFactorAuthenticationService, dialog: MatDialog, dialogService: DialogService, fb: UntypedFormBuilder, datePipe: DatePipe, authService: AuthService, clipboardService: ClipboardService);
     ngOnInit(): void;
     ngOnDestroy(): void;
+    manageApiKeys(): void;
     private buildTwoFactorForm;
     private twoFactorLoad;
     private processTwoFactorAuthConfig;

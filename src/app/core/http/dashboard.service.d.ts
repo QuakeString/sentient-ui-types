@@ -37,7 +37,7 @@ export declare class DashboardService {
     constructor(http: HttpClient, primedResponses: PrimedResponseService, router: Router, window: Window);
     getTenantDashboards(pageLink: PageLink, includeCustomers?: boolean, config?: RequestConfig, dashboardType?: DashboardType): Observable<PageData<DashboardInfo>>;
     getTenantDashboardsByTenantId(tenantId: string, pageLink: PageLink, config?: RequestConfig): Observable<PageData<DashboardInfo>>;
-    getCustomerDashboards(customerId: string, pageLink: PageLink, config?: RequestConfig, includeSubCustomers?: boolean, dashboardType?: DashboardType): Observable<PageData<DashboardInfo>>;
+    getCustomerDashboards(customerId: string, pageLink: PageLink, config?: RequestConfig, includeSubCustomers?: boolean, dashboardType?: DashboardType, includeShared?: boolean): Observable<PageData<DashboardInfo>>;
     getDashboard(dashboardId: string, config?: RequestConfig): Observable<Dashboard>;
     /** Like getDashboard, but the response ETag rides along as a non-enumerable
      *  `etag` property (see getDashboardEtag). The backend sends one on every
