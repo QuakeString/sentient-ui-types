@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { EntityId } from '@shared/models/id/entity-id';
+import { LifeRow } from './remaining-life.component';
 import { WidgetContext } from '@home/models/widget-component.models';
 import { WidgetComponent } from '@home/components/widget/widget.component';
 import { ConditionMonitoringApi, CouplingPhase, DiagnosisResult, Evidence, Finding, KeyRul, MachineDiagnosis, MeasurementPoint, PointTrend, FleetFinding, ZonePreset } from './condition-monitoring.models';
@@ -19,7 +20,7 @@ export interface ScoreCardWidgetSettings {
     /** Diagnosis panel: a table of the bearings, H/V/A side by side, with the point cards on demand. */
     bearingsTable?: boolean;
     /** Diagnosis panel: only these parts of it, each part a card of its own (empty = everything in one card). */
-    part?: '' | 'bearings' | 'life' | 'phase';
+    part?: '' | 'bearings' | 'severity' | 'life' | 'phase' | 'anomaly';
     /** Pages of the dashboard with the vibration charts, the bearings and the work orders, when they are not on this one. */
     chartState?: string;
     bearingState?: string;
@@ -138,6 +139,8 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
     /** Phase as a card of its own: the differences behind the sentences. */
     pairsOpen: boolean;
     expanded: Set<string>;
+    /** Name of every measurement point's place, for the severity chart. */
+    placeNames: string[];
     /** Trend of each point's overall level over the last 30 days, by point index. */
     trends: Map<number, PointTrend>;
     readonly trendDays = 30;
@@ -149,6 +152,8 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
         rul?: KeyRul;
         trend?: PointTrend['trend'];
     }[];
+    /** What the remaining life card dates; null while it loads. */
+    readonly lifeRows: import("@angular/core").WritableSignal<LifeRow[]>;
     readonly featureColumns: string[];
     /** Remaining life as a card of its own: one kind of reading at a time. */
     measure: string;
@@ -160,7 +165,7 @@ export declare class DiagnosisPanelWidgetComponent extends DiagnosisWidgetBase {
     ngOnInit(): void;
     /** The card shows this part of the diagnosis. */
     shows(part: 'bearings' | 'life' | 'phase'): boolean;
-    protected onDiagnosis(_d: MachineDiagnosis): void;
+    protected onDiagnosis(d: MachineDiagnosis): void;
     /** A remaining-life cell: "12 d", "now" past the limit, a word when it cannot be told. */
     rulCell(r: KeyRul | undefined, level: 'warning' | 'critical'): string;
     /** "Motor DE · Temperature": where, then what. */

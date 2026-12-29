@@ -65,6 +65,8 @@ export declare class MachineTrainComponent {
     readonly shapes: {
         [shape: string]: MachineShapeInfo;
     };
+    /** The turn of each of the twelve blades of the fan wheel, in degrees. */
+    readonly fanBlades: number[];
     /** The shape itself when it is one of the drawn machines. */
     known(shape: string): string | null;
     /** Top and height of the outline around a body. */

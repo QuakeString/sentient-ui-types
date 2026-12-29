@@ -99,6 +99,7 @@ export interface Belt {
     drivenPulleyMm: number;
     lengthMm: number;
 }
+export type AxialDirection = 'TO_DRIVEN' | 'TO_DRIVE';
 export interface MeasurementPoint {
     name: string;
     mountPoint?: string;
@@ -117,6 +118,8 @@ export interface MeasurementPoint {
     bearings?: string[];
     /** An axial point on a thrust bearing: its level is judged like a radial one. */
     thrustBearing?: boolean;
+    /** Which way an axial point's sensor axis points, along the drive train. */
+    axialDirection?: AxialDirection;
     /** Part of a piston compressor it sits on. */
     part?: string;
 }
@@ -876,6 +879,124 @@ export type SpectrumView = 'velocity' | 'acceleration' | 'envelope';
 export declare const accelerationAmplitudes: (row: SpectrumRow) => number[];
 /** CSS colour per state or risk, for dots and status labels. */
 export declare const stateColor: (code?: StateCode | Risk) => string;
+/** Where a bearing lies on the severity chart of ISO 13373-3. */
+export type BearingSeverity = 'below-range' | 'not-judged' | 'normal' | 'warning' | 'alarm';
+/** Newest peak and RMS acceleration (m/s², 10 Hz to 10 kHz) of a place, in its worst direction. */
+export interface BearingReading {
+    axis?: 'HORIZONTAL' | 'VERTICAL' | 'AXIAL';
+    ts: number;
+    rms: number;
+    peak: number;
+    /** Where the measured band ends, Hz. */
+    bandHz?: number;
+    severity: BearingSeverity;
+    trail: {
+        ts: number;
+        rms: number;
+        peak: number;
+    }[];
+}
+export interface BearingSeverities {
+    days: number;
+    notUsed?: 'gearbox' | 'noise' | 'plain-bearings';
+    bearings: {
+        place: string;
+        points: number[];
+        reading?: BearingReading;
+    }[];
+}
+export type AnomalyState = 'no-readings' | 'learning' | 'waiting' | 'normal' | 'anomaly' | 'sensor-fault';
+export type AnomalyKind = 'sudden-change' | 'speed-and-load' | 'combination' | 'slow-drift' | 'unstable' | 'sensor-fault' | 'new-pattern' | 'sound' | 'similar' | 'running';
+export type AnomalyQuantity = 'velocity' | 'acceleration' | 'peak' | 'kurtosis' | 'bearing-rms' | 'bearing-peak' | 'temperature' | 'current' | 'voltage' | 'power-factor';
+/** A reading that differs from what is expected at this speed and load. */
+export interface ReadingAnomaly {
+    place: string;
+    quantity: AnomalyQuantity;
+    axis?: 'HORIZONTAL' | 'VERTICAL' | 'AXIAL';
+    phase?: number;
+    /** The most specific first. */
+    kinds: AnomalyKind[];
+    since: number;
+    expected?: number;
+    measured?: number;
+    /** The fault the diagnosis names at this place. */
+    fault?: string;
+}
+/** A line in the spectrum or the sound that was not there, or has grown. */
+export interface LineAnomaly {
+    place: string;
+    axis?: 'HORIZONTAL' | 'VERTICAL' | 'AXIAL';
+    view: 'spectrum' | 'envelope' | 'sound';
+    hz: number;
+    /** Over the running speed, where that is known. */
+    order?: number;
+    /** How many times its usual height. */
+    times: number;
+    new: boolean;
+    since: number;
+    /** What the machine has at this frequency. */
+    name?: string;
+    fault?: string;
+}
+/** A machine held against its own learned normal behaviour. */
+export interface MachineAnomalies {
+    state: AnomalyState;
+    since?: number;
+    days: number;
+    limit: number;
+    ts?: number;
+    score?: number;
+    noScore?: 'outside-speed' | 'outside-load' | 'incomplete';
+    scores: {
+        ts: number;
+        score: number;
+    }[];
+    progress?: {
+        days: number;
+        recordings: number;
+        ofDays: number;
+        ofRecordings: number;
+    };
+    waitingFor?: string;
+    /** Speed in rpm, load in %. */
+    learned?: {
+        recordings: number;
+        from: number;
+        to: number;
+        speed?: [number, number];
+        load?: [number, number];
+    };
+    readings: ReadingAnomaly[];
+    more: number;
+    lines: LineAnomaly[];
+    moreLines: number;
+    /** Levels above those of the similar machines; how many these are, with this one. */
+    above: {
+        quantity: AnomalyQuantity;
+        usual: number;
+        measured: number;
+        since: number;
+    }[];
+    similar: number;
+    /** Hours or starts per day unlike the usual ones. */
+    running?: {
+        hours: boolean;
+        usual: number;
+        now: number;
+        since: number;
+    };
+    sensors: {
+        place: string;
+        axis?: 'HORIZONTAL' | 'VERTICAL' | 'AXIAL';
+        fault: 'frozen' | 'impossible' | 'missing' | 'dead-axis' | 'weak';
+        since: number;
+    }[];
+    checks: {
+        kind: AnomalyKind;
+        state: 'normal' | 'anomaly' | 'not-checked';
+        reason?: string;
+    }[];
+}
 /** Zone colours A..D (green, yellow, orange, red); extra zones reuse red. */
 export declare const ZONE_COLORS: string[];
 export declare const zoneColor: (index: number) => string;
@@ -902,6 +1023,24 @@ export interface KeyRul {
     current?: number;
     warning?: number;
     critical?: number;
+    model?: 'linear' | 'exponential';
+    /** With 80 % probability the critical limit is reached between these times from now. */
+    outlook?: {
+        fromMs: number;
+        toMs: number;
+        chances: {
+            days: number;
+            probability: number;
+        }[];
+    };
+    /** A damaged bearing: its high-frequency level against the healthy one, until stage 4. */
+    damage?: {
+        label: string;
+        fault: string;
+        stage: number;
+    };
+    /** Means of the readings behind the estimate, oldest first. */
+    trail?: [number, number][];
 }
 export interface SoundUploadResult {
     blockId: string;
@@ -1543,6 +1682,9 @@ export declare class ConditionMonitoringApi {
         soonest?: KeyRul;
     }>;
     pumpHistory(entityId: EntityId, days: number): Observable<PumpHistory>;
+    anomalies(entityId: EntityId, days: number): Observable<MachineAnomalies>;
+    learnAnomalies(entityId: EntityId): Observable<MachineAnomalies>;
+    bearingSeverity(entityId: EntityId, days: number): Observable<BearingSeverities>;
     electricalHistory(entityId: EntityId, days: number): Observable<ElectricalHistory>;
     /** A sound clip as a 16-bit WAV blob (the auth header comes from the interceptor). */
     soundWav(deviceId: string, blockId: string): Observable<Blob>;

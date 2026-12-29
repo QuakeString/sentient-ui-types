@@ -145,6 +145,10 @@ export declare class StBatchConfigComponent implements OnInit, OnChanges, Contro
     private popoverComponent;
     private propagateChange;
     private lastEmitted;
+    /** The values sent to the host in the last moments, newest last. The host
+     *  hands them back late (it waits for a pause in typing) and mixed into its
+     *  own object, so the order of the properties can differ. */
+    private sent;
     private lastValidity;
     /** Suppresses emission while a written value settles: nested value
      *  accessors (tb-time-unit-input) re-propagate synchronously during
@@ -180,6 +184,10 @@ export declare class StBatchConfigComponent implements OnInit, OnChanges, Contro
     private writeForm;
     private assemble;
     private emitModel;
+    /** True when the host only hands back what this editor sent: writing it into
+     *  the form again would rebuild the rows and take the focus away while the
+     *  user is typing. */
+    private isEcho;
     /** Collections edited outside the form (popover tables) changed. */
     private collectionsChanged;
     get shiftsFormArray(): any;

@@ -1,4 +1,5 @@
 import { NgZone, OnDestroy, OnInit } from '@angular/core';
+import { KeyValue } from '@angular/common';
 import { StateObject, StateParams } from '@core/api/widget-api.models';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DashboardState } from '@shared/models/dashboard.models';
@@ -19,6 +20,14 @@ export declare class DefaultStateControllerComponent extends StateControllerComp
     private entityService;
     private mobileService;
     private dashboardUtils;
+    /** With more states than this the list has a search field. */
+    static readonly SEARCH_ABOVE = 5;
+    readonly searchText: import("@angular/core").WritableSignal<string>;
+    readonly activeOptionId: import("@angular/core").WritableSignal<string>;
+    private readonly stateSelect;
+    private readonly stateSearch;
+    private readonly injector;
+    private activeOption;
     constructor(router: Router, route: ActivatedRoute, ngZone: NgZone, statesControllerService: StatesControllerService, utils: UtilsService, entityService: EntityService, mobileService: MobileService, dashboardUtils: DashboardUtilsService);
     ngOnInit(): void;
     ngOnDestroy(): void;
@@ -42,6 +51,16 @@ export declare class DefaultStateControllerComponent extends StateControllerComp
     getStateName(id: string, state: DashboardState): string;
     getCurrentStateName(): string;
     displayStateSelection(): boolean;
+    searchable(): boolean;
+    /** The states whose name or id matches the search, best first; all of them without one. */
+    foundStates(states: KeyValue<string, DashboardState>[]): KeyValue<string, DashboardState>[];
+    searchStates(text: string): void;
+    /**
+     * Typing goes into the field; the select gets the keys that move in the
+     * list and pick, once: its panel and the select around it both listen.
+     */
+    searchKeydown($event: KeyboardEvent): void;
+    stateListOpened(open: boolean): void;
     selectedStateIdChanged(): void;
     private parseState;
     private gotoState;

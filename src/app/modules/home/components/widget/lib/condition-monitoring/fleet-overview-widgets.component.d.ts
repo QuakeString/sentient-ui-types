@@ -38,11 +38,6 @@ export interface FleetOverviewWidgetSettings {
 export declare const fleetOverviewDefaultSettings: FleetOverviewWidgetSettings;
 /** A machine at risk: medium risk or worse, or a score under 60. */
 export declare const atRisk: (m: OverviewMachine) => boolean;
-/** Mean health score now, and its change against the first day of the period. */
-export declare const fleetHealth: (machines: OverviewMachine[]) => {
-    now: number | null;
-    change: number | null;
-};
 /** Loads the shared overview of the widget's entity (or the whole tenant). */
 declare abstract class FleetOverviewBase extends CmChartBase implements OnInit, AfterViewInit, OnDestroy {
     settings: FleetOverviewWidgetSettings;
@@ -76,6 +71,8 @@ declare abstract class FleetOverviewBase extends CmChartBase implements OnInit, 
     protected mayOrder(m: FleetMachine): boolean;
     /** Raises a work order for a finding; every card on the page then shows it. */
     protected raiseOrder(finding: FleetFinding, done: () => void): void;
+    /** "2 machines without vibration limits not included"; empty when all count. */
+    protected notIncluded(n: number): string;
     levelColor(level: 'plan' | 'healthy'): string;
     static ɵfac: i0.ɵɵFactoryDeclaration<FleetOverviewBase, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<FleetOverviewBase, never, never, {}, {}, never, never, true, never>;
@@ -88,6 +85,7 @@ export declare class FleetKpiWidgetComponent extends FleetOverviewBase implement
     value: string;
     suffix: string;
     note: string;
+    hint: string;
     valueColor: string | null;
     noteColor: string | null;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
@@ -179,6 +177,7 @@ interface SummaryFigure {
  *  plan work for, the open work orders and the sensors online. */
 export declare class PlantSummaryWidgetComponent extends FleetOverviewBase {
     figures: SummaryFigure[];
+    notCounted: string;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
     ngOnInit(): void;
@@ -200,6 +199,7 @@ interface MachineGroup {
  *  details of what is selected in it (st-machine-hierarchy). */
 export declare class MachineListWidgetComponent extends FleetOverviewBase implements OnInit {
     readonly limitAt = 62;
+    readonly typeIcon: (type?: string | null) => string;
     groups: MachineGroup[];
     by: MachineListView;
     /** The lines by machine, for the hierarchy. */

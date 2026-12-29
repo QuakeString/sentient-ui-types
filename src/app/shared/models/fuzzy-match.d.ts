@@ -40,3 +40,9 @@ export declare const matchKeyName: (query: string, name: string) => KeyMatch | n
  * With nothing typed the list is returned as it is.
  */
 export declare const filterByKeyName: <T>(items: T[], query: string, nameOf?: (item: T) => string) => T[];
+/**
+ * The items one of whose names matches what was typed: by the first name
+ * (filterByKeyName), then those only a further name brings (e.g. the id).
+ * When none does, those that match with a typing error (textMatches).
+ */
+export declare const searchByNames: <T>(items: T[], query: string, ...namesOf: ((item: T) => string)[]) => T[];

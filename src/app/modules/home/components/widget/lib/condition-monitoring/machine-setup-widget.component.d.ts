@@ -251,6 +251,8 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     private followClass;
     /** Where the vibration limits of a position begin zone C, for its machine part. */
     partLimits(p: SetupPosition): string;
+    /** The axial point of a position. */
+    axialPoint(p: SetupPosition): FormGroup | undefined;
     /** The axial point of a position whose level counts only on a thrust bearing. */
     axialOf(p: SetupPosition): FormGroup | undefined;
     /** What to know about the type while it is judged without vibration limits, or turns slowly. */

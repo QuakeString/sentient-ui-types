@@ -123,6 +123,8 @@ export declare class MachineHierarchyComponent {
     /** "Area, 3 machines, 8 sensors". */
     readonly subtitle: import("@angular/core").Signal<string>;
     readonly figures: import("@angular/core").Signal<Figure[]>;
+    /** Machines of the selected level that the average health leaves out, in words. */
+    readonly notIncluded: import("@angular/core").Signal<string>;
     /** What the selected level holds, the worst first. */
     readonly contents: import("@angular/core").Signal<ContentLine[]>;
     readonly shownContents: import("@angular/core").Signal<ContentLine[]>;
