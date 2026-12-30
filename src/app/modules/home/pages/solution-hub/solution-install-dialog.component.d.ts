@@ -1,13 +1,13 @@
 import { OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { AppState } from '@core/core.state';
 import { SolutionService } from '@core/http/solution.service';
 import { DialogService } from '@core/services/dialog.service';
-import { InstalledSolution, SolutionJob, SolutionParameter, SolutionParameterField, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
+import { InstalledSolution, SolutionJob, SolutionMatching, SolutionParameter, SolutionParameterField, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
 import * as i0 from "@angular/core";
 export interface SolutionInstallDialogData {
     summary: SolutionTemplateSummary;
@@ -27,6 +27,7 @@ export declare class SolutionInstallDialogComponent extends DialogComponent<Solu
     dialogRef: MatDialogRef<SolutionInstallDialogComponent, boolean>;
     data: SolutionInstallDialogData;
     private translate;
+    private dialog;
     private dialogService;
     private solutionService;
     summary: SolutionTemplateSummary;
@@ -39,13 +40,15 @@ export declare class SolutionInstallDialogComponent extends DialogComponent<Solu
     solutionName: string;
     error: string;
     stage: Stage;
+    /** What each item becomes here (templates made from a running server); null while that is being worked out. */
+    readonly matching: import("@angular/core").WritableSignal<SolutionMatching>;
     validation: SolutionValidation;
     job: SolutionJob;
     installed: InstalledSolution;
     emulatorStarted: boolean;
     private draftId;
     private poll;
-    constructor(store: Store<AppState>, router: Router, dialogRef: MatDialogRef<SolutionInstallDialogComponent, boolean>, data: SolutionInstallDialogData, translate: TranslateService, dialogService: DialogService, solutionService: SolutionService);
+    constructor(store: Store<AppState>, router: Router, dialogRef: MatDialogRef<SolutionInstallDialogComponent, boolean>, data: SolutionInstallDialogData, translate: TranslateService, dialog: MatDialog, dialogService: DialogService, solutionService: SolutionService);
     ngOnDestroy(): void;
     reset(): void;
     get busy(): boolean;
@@ -84,6 +87,8 @@ export declare class SolutionInstallDialogComponent extends DialogComponent<Solu
     private dropDraft;
     get progressText(): string;
     startEmulator(): void;
+    /** Takes the install back; closed afterwards only when it was uninstalled. */
+    uninstall(): void;
     openDashboard(id: string): void;
     close(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<SolutionInstallDialogComponent, never>;

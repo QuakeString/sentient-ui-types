@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { RequestConfig } from '@core/http/http-utils';
-import { InstalledSolution, PackagePreflight, PackageSource, SolutionAdded, SolutionDraft, SolutionDraftInfo, SolutionItemSummary, SolutionItemType, SolutionJob, SolutionPreview, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
+import { CollectRequest, InstalledSolution, PackagePreflight, PackageSource, RelatedItems, SolutionAdded, SolutionDraft, SolutionDraftInfo, SolutionItemSummary, SolutionItemType, SolutionJob, SolutionMatching, SolutionMatchRow, SolutionPreview, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
 import * as i0 from "@angular/core";
 /** The Solution hub (`/api/solution…`): templates, drafts, installs, packages. */
 export declare class SolutionService {
@@ -21,7 +21,31 @@ export declare class SolutionService {
      */
     getTemplatesCached(): Observable<SolutionTemplateSummary[]>;
     getTemplate(id: string, config?: RequestConfig): Observable<any>;
-    createDraft(name: string, templateId: string, parameters: any, config?: RequestConfig): Observable<SolutionDraft>;
+    /** `matching`: for a template made from a running server, what each of its items becomes here. */
+    createDraft(name: string, templateId: string, parameters: any, matching?: SolutionMatching, config?: RequestConfig): Observable<SolutionDraft>;
+    /** Everything the tenant has and how it hangs together. */
+    getRelatedItems(config?: RequestConfig): Observable<RelatedItems>;
+    /** Saves a selection of the tenant's items as a template, in the background: the job's result is the template saved. */
+    collectTemplate(request: CollectRequest, config?: RequestConfig): Observable<{
+        jobId: string;
+    }>;
+    /** Makes a package of a selection of the tenant's items, without saving a template, in the background. */
+    collectPackage(request: CollectRequest, config?: RequestConfig): Observable<{
+        jobId: string;
+    }>;
+    /** The package file that job made, once. */
+    collectedPackage(jobId: string, config?: RequestConfig): Observable<{
+        blob: Blob;
+        fileName: string;
+    }>;
+    /** What each item of a template made from a running server becomes on this one. */
+    matchTemplate(id: string, request: {
+        name: string;
+        matching: SolutionMatching;
+    }, config?: RequestConfig): Observable<{
+        rows: SolutionMatchRow[];
+        installed: boolean;
+    }>;
     /** A draft from a blueprint (blank: `{}`). */
     createBlankDraft(name: string, blueprint?: any, config?: RequestConfig): Observable<SolutionDraft>;
     getDrafts(config?: RequestConfig): Observable<SolutionDraftInfo[]>;
@@ -101,6 +125,9 @@ export declare class SolutionService {
         blob: Blob;
         fileName: string;
     }>;
+    private download;
+    private fileOptions;
+    private file;
     preflightPackage(file: Blob, config?: RequestConfig): Observable<PackagePreflight>;
     importPackage(file: Blob, acceptUnsigned: boolean, replace: boolean, config?: RequestConfig): Observable<any>;
     static ɵfac: i0.ɵɵFactoryDeclaration<SolutionService, never>;

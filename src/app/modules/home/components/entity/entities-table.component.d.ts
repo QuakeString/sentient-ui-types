@@ -88,6 +88,9 @@ export declare class EntitiesTableComponent extends PageComponent implements IEn
     private updatePaginationSubscriptions;
     addEnabled(): boolean;
     clearSelection(): void;
+    private canCreateTemplate;
+    private createTemplateAction;
+    private createTemplate;
     exportEntities($event: Event, entities: Array<BaseData<HasId>>): void;
     updateData(closeDetails?: boolean, reloadEntity?: boolean, silent?: boolean): void;
     /**

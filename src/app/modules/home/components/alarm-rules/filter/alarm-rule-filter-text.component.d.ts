@@ -10,7 +10,9 @@ export declare class AlarmRuleFilterTextComponent {
     noFilterText: any;
     addFilterPrompt: any;
     nowrap: boolean;
-    arguments: Record<string, CalculatedFieldArgument>;
+    private argumentsValue;
+    get arguments(): Record<string, CalculatedFieldArgument>;
+    set arguments(value: Record<string, CalculatedFieldArgument>);
     disabled: boolean;
     private alarmRuleExpressionValue;
     get alarmRuleExpression(): AlarmRuleExpression;

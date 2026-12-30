@@ -67,7 +67,7 @@ export declare class OverviewFormat {
     private readonly locale;
     constructor(ctx: WidgetContext);
     number(value: any, decimals?: number): string;
-    /** Fills `${key}`, `${key:decimals}`, `${entityName}` and `${entityLabel}`. */
+    /** Fills `${key}`, `${key:decimals}`, `${key:id}` (a number that is a name: no separators), `${entityName}` and `${entityLabel}`. */
     text(template: string, entity: OverviewEntity | null): string;
     /** A setting that may take `${key}`s of the entity; empty while one of them has no value. */
     filled(value: any, entity: OverviewEntity | null): any;
@@ -86,6 +86,18 @@ export declare const share: (value: any, max: any) => number;
  *  `sum_key`, `max_key`, `min_key`, `avg_key`, `on_key` (how many are on),
  *  `count`, and with `rules` how many are `good`, `info`, `warn`, `bad`, `idle`. */
 export declare const groupEntity: (entities: OverviewEntity[], format: OverviewFormat, rules?: OverviewRule[]) => OverviewEntity;
+/** A second batch number of a record page: `key` is the batch number of other records, `from` the key that names it in the records found before. */
+export interface OverviewBatchLink {
+    key: string;
+    from: string;
+}
+/**
+ * The batch number of each batch key: the chosen one, or the last that every device has finished,
+ * then those the records name themselves (a bundle names its billet, the billet its heat).
+ */
+export declare const batchNumbers: (entities: OverviewEntity[], batchKey: string, chosen: number | null, links?: OverviewBatchLink[]) => Map<string, number>;
+/** Each device with the values it wrote for one batch: the chosen one, or the last that every device has finished. */
+export declare const batchRecord: (entities: OverviewEntity[], batchKey: string, chosen: number | null, links?: OverviewBatchLink[]) => OverviewEntity[];
 /** Values of a drawing's behaviours, by behaviour id. */
 export declare const symbolValues: (map: OverviewSymbolValue[], entity: OverviewEntity) => {
     [id: string]: any;
@@ -94,4 +106,6 @@ export declare const symbolProperties: (list: OverviewSymbolProperty[]) => {
     [id: string]: any;
 };
 /** Opens a dashboard page on the entity; `state` is the page's name or id. */
-export declare const openEntityState: (ctx: WidgetContext, state: string, entity: OverviewEntity) => void;
+export declare const openEntityState: (ctx: WidgetContext, state: string, entity: OverviewEntity, more?: {
+    [param: string]: any;
+}) => void;

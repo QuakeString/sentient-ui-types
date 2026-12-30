@@ -46,6 +46,8 @@ export declare class RecipeSendDialogComponent extends DialogComponent<RecipeSen
     readonly sending: import("@angular/core").WritableSignal<boolean>;
     /** Operator overrides of live values, by key. */
     readonly overrides: import("@angular/core").WritableSignal<Record<string, string | number>>;
+    /** An override was typed and the values shown are not worked out with it yet: no sending. */
+    readonly outdated: import("@angular/core").WritableSignal<boolean>;
     readonly confirmed: import("@angular/core").WritableSignal<boolean>;
     /** Per-device outcome of the last send from this dialog. */
     readonly results: import("@angular/core").WritableSignal<RecipeDeviceResult[]>;
@@ -75,6 +77,8 @@ export declare class RecipeSendDialogComponent extends DialogComponent<RecipeSen
     readonly waitingFor: import("@angular/core").Signal<"" | "recipe.send-waiting-block" | "recipe.send-waiting-ack" | "recipe.send-waiting-approval" | "recipe.send-waiting-confirm">;
     readonly canSend: import("@angular/core").Signal<boolean>;
     readonly label: (el: RecipeElement | null | undefined) => string;
+    /** The name people see for a live reading: the element's label. */
+    liveLabel(key: string): string;
     /** Values listed in the dialog: everything but the operator's inputs (those are the record's). */
     readonly workedOut: import("@angular/core").Signal<RecipeElement[]>;
     private refresh$;

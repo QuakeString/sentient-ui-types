@@ -48,6 +48,8 @@ export interface SolutionTemplateSummary {
     creates: {
         [section: string]: number;
     } | null;
+    /** Made from a running server's own items: install matches them with what the server has. */
+    collected?: boolean;
     /** Dashboard screenshots (system image keys); the first is the gallery card's cover. */
     screenshots?: SolutionScreenshot[];
 }
@@ -143,8 +145,83 @@ export interface SolutionJob {
     status: 'RUNNING' | 'DONE' | 'FAILED';
     error?: string;
     log?: string[];
-    sections?: [string, number][];
+    sections?: [string, {
+        total: number;
+        done: number;
+    }][];
     result?: any;
+}
+/** One of the tenant's items, for choosing what to copy to another server. */
+export interface RelatedItem {
+    id: string;
+    type: string;
+    name: string;
+    /** Comes along with what uses it (widgets, images): not selected by itself. */
+    auto?: boolean;
+}
+/** All the tenant's items and how they hang together. */
+export interface RelatedItems {
+    items: RelatedItem[];
+    /** From and to (places in `items`), the kind of link, 1 when "from" works without "to". */
+    links: [number, number, string, number][];
+}
+/** A selection of the tenant's items, to be made into a template or a package. */
+export interface CollectRequest {
+    name: string;
+    category?: string;
+    description?: string;
+    version?: string;
+    items: string[];
+    /** `historyDays`: past telemetry of that many days, 0 for all there is, left out for none. */
+    options: {
+        attributes: boolean;
+        tokens: boolean;
+        historyDays?: number;
+    };
+}
+/** The past telemetry in a template: how many values, and the interval when they are averages. */
+export interface SolutionHistory {
+    days: number;
+    values: number;
+    everyMs?: number;
+    /** After an install: values written here, or why there are none. */
+    written?: number;
+    error?: string;
+}
+export type SolutionMatchAction = 'CREATE' | 'USE' | 'REPLACE' | 'UPDATE' | 'COPY' | 'NONE';
+/** What was chosen in the Install dialog for a template made from a running server. */
+export interface SolutionMatching {
+    /** In front of every new name. */
+    prefix: string;
+    items: {
+        [key: string]: {
+            action: SolutionMatchAction;
+            id?: string;
+        };
+    };
+}
+/** What becomes of one item of the package on this server. */
+export interface SolutionMatchRow {
+    key: string;
+    section: string;
+    type: string;
+    name: string;
+    newName: string;
+    status: 'NEW' | 'SAME' | 'DIFFERS' | 'MISSING' | 'INSTALLED';
+    action: SolutionMatchAction;
+    /** Only named in the package: it was not selected. */
+    external: boolean;
+    required: boolean;
+    /** The item of this server. */
+    id?: string;
+    here?: string;
+}
+/** A thing left to do by hand after an install. */
+export interface SolutionTodo {
+    kind: 'credential' | 'secret' | 'actionPassword' | 'provisioning' | 'password' | 'token';
+    name: string;
+    type?: string;
+    detail?: string;
 }
 /** Names of what was added to an installed solution since its install. */
 export interface SolutionAdded {

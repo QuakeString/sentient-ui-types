@@ -19,7 +19,9 @@ export declare abstract class OverviewWidgetBase<S> implements OnInit, OnDestroy
     onDataUpdated(): void;
     onLatestDataUpdated(): void;
     protected get titled(): boolean;
-    protected openState(state: string, entity: OverviewEntity): void;
+    protected openState(state: string, entity: OverviewEntity, more?: {
+        [param: string]: any;
+    }): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<OverviewWidgetBase<any>, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<OverviewWidgetBase<any>, never, never, { "ctx": { "alias": "ctx"; "required": true; "isSignal": true; }; }, {}, never, never, true, never>;
 }

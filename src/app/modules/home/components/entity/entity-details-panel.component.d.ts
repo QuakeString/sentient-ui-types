@@ -35,6 +35,10 @@ export declare class EntityDetailsPanelComponent extends PageComponent implement
     readonly showDetailsTab: () => void;
     private pendingSavedTab;
     entityTypes: typeof EntityType;
+    private readonly templateDialog;
+    get canCreateTemplate(): boolean;
+    /** This item and what is related to it as a template or a package for another server. */
+    createTemplate(): void;
     entityDetailsFormAnchor: TbAnchorComponent;
     entityTabsAnchor: TbAnchorComponent;
     matTabGroup: MatTabGroup;

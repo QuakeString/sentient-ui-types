@@ -1,5 +1,6 @@
 import { MatDialog } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
+import { Authority } from '@shared/models/authority.enum';
 import { EntityId } from '@shared/models/id/entity-id';
 import { SolutionItemType } from '@shared/models/solution.models';
 import { SolutionItemInstalled } from './solution-item-install-dialog.component';
@@ -21,3 +22,7 @@ export declare class SolutionHubActionsService {
 export declare function addFromSolutionHub(dialog: MatDialog, kind: string, target?: EntityId): Observable<SolutionItemInstalled>;
 /** For table configs that are not created by dependency injection: "Save to Solution hub" with their own MatDialog. */
 export declare function saveToSolutionHub(dialog: MatDialog, itemType: SolutionItemType, entityId: string, name: string): Observable<any>;
+/** Whether an entity's list and details page offer "Create template with related items". */
+export declare function canCreateTemplateWith(authority: Authority, entityType: string): boolean;
+/** "Create template": the given items and what is related to them, as a template or a package for another server. */
+export declare function createTemplateWithRelated(dialog: MatDialog, ids?: string[], name?: string): Observable<any>;

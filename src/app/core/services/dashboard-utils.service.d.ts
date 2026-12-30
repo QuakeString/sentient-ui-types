@@ -39,6 +39,13 @@ export declare class DashboardUtilsService {
     getStateLayoutsData(dashboard: Dashboard, targetState: string): DashboardLayoutsInfo;
     private getBreakpointLayoutData;
     getWidgetsArray(dashboard: Dashboard): Array<Widget>;
+    /** Devices picked directly in the widgets (data sources, map layers, target devices), with the widgets that use them. */
+    getDirectDevices(widgets: Array<Widget>): Map<string, Array<Widget>>;
+    /** Makes the widgets use an alias (`aliasIds`: device id to alias id) in place of a device picked directly. */
+    useAliasesForDevices(widgets: Array<Widget>, aliasIds: {
+        [deviceId: string]: string;
+    }): void;
+    private eachDirectDevice;
     isEmptyDashboard(dashboard: Dashboard): boolean;
     addWidgetToLayout(dashboard: Dashboard, targetState: string, targetLayout: DashboardLayoutId, widget: Widget, originalColumns?: number, originalSize?: WidgetSize, row?: number, column?: number, breakpoint?: string, activeLayer?: number): void;
     private widgetPossiblePosition;

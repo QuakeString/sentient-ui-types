@@ -22,6 +22,22 @@ export interface EntityAliasesDialogData {
     disableAdd?: boolean;
     singleEntityAlias?: EntityAlias;
     customTitle?: string;
+    /**
+     * Offers "Change to aliases" for the devices picked directly in the widgets. Called on Save, before the
+     * dialog closes, with the alias (id) that takes the place of each device; the caller changes the widgets.
+     */
+    devicesToAliases?: (aliasIds: {
+        [deviceId: string]: string;
+    }) => void;
+}
+/** A device picked directly in widgets, offered an alias. */
+interface DirectDevice {
+    id: string;
+    /** null: the device is gone, there is nothing to make an alias for. */
+    name: string | null;
+    widgets: Array<Widget>;
+    alias: string;
+    on: boolean;
 }
 export declare class EntityAliasesDialogComponent extends DialogComponent<EntityAliasesDialogComponent, EntityAliases> implements ErrorStateMatcher {
     protected store: Store<AppState>;
@@ -43,7 +59,24 @@ export declare class EntityAliasesDialogComponent extends DialogComponent<Entity
     };
     entityAliasesFormGroup: UntypedFormGroup;
     submitted: boolean;
+    readonly directDevices: import("@angular/core").WritableSignal<DirectDevice[]>;
+    readonly directOffered: import("@angular/core").Signal<boolean>;
+    readonly directWidgets: import("@angular/core").Signal<number>;
+    readonly directSelected: import("@angular/core").Signal<DirectDevice[]>;
+    readonly directSelectedWidgets: import("@angular/core").Signal<number>;
+    readonly directOpen: import("@angular/core").WritableSignal<boolean>;
+    /** Widgets that use an alias once this is saved; 0: nothing changed yet. */
+    readonly directChanged: import("@angular/core").WritableSignal<number>;
+    private deviceAliasIds;
+    private readonly deviceService;
     constructor(store: Store<AppState>, router: Router, data: EntityAliasesDialogData, errorStateMatcher: ErrorStateMatcher, dialogRef: MatDialogRef<EntityAliasesDialogComponent, EntityAliases>, fb: UntypedFormBuilder, dashboardUtils: DashboardUtilsService, translate: TranslateService, dialogs: DialogService, dialog: MatDialog, destroyRef: DestroyRef);
+    private findDirectDevices;
+    private widgetCount;
+    /** An alias that already stands for exactly this device. */
+    private aliasOfDevice;
+    directWidgetNames(device: DirectDevice): string;
+    updateDirect(device: DirectDevice, change: Partial<DirectDevice>): void;
+    changeToAliases(): void;
     private addWidgetTitleToWidgetsMap;
     private createEntityAliasFormControl;
     entityAliasesFormArray(): UntypedFormArray;
@@ -57,3 +90,4 @@ export declare class EntityAliasesDialogComponent extends DialogComponent<Entity
     static ɵfac: i0.ɵɵFactoryDeclaration<EntityAliasesDialogComponent, [null, null, null, { skipSelf: true; }, null, null, null, null, null, null, null]>;
     static ɵcmp: i0.ɵɵComponentDeclaration<EntityAliasesDialogComponent, "tb-entity-aliases-dialog", never, {}, {}, never, never, false, never>;
 }
+export {};

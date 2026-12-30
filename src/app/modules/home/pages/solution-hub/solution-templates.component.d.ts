@@ -42,6 +42,8 @@ export declare class SolutionTemplatesComponent implements OnInit {
     open(t: SolutionTemplateSummary, fromLink?: boolean): void;
     /** Straight to the install form, without the details. */
     install(t: SolutionTemplateSummary, $event: Event): void;
+    /** Any items of this server, with what is related to them, as a template or a package. */
+    createTemplate(): void;
     importPackage(): void;
     trackById(_: number, t: SolutionTemplateSummary): string;
     static ɵfac: i0.ɵɵFactoryDeclaration<SolutionTemplatesComponent, never>;

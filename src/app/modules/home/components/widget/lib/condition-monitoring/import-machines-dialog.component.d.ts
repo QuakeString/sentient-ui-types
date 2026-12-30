@@ -108,9 +108,9 @@ export declare class ImportMachinesDialogComponent extends DialogComponent<Impor
     readonly classColumns: import("@angular/core").WritableSignal<string[]>;
     readonly views: import("@angular/core").Signal<ImportView[]>;
     readonly counts: import("@angular/core").Signal<{
-        ready: number;
-        all: number;
         added: number;
+        all: number;
+        ready: number;
         fix: number;
         exists: number;
     }>;
