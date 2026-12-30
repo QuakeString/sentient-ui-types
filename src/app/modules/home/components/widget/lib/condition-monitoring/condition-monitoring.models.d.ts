@@ -330,6 +330,10 @@ export interface MachineModel {
     subtype?: string;
     /** Rated power (kW), for the ISO class. */
     powerKw?: number;
+    /** How it is watched: sensors (also when absent), route or breakdown. */
+    monitoring?: string;
+    /** What its failure means for the plant: A, B or C. */
+    criticality?: string;
     role?: string;
     /** rigid | flexible (ISO 20816-3 support class). */
     foundation?: string;
@@ -1132,6 +1136,12 @@ export interface FleetMachine {
     label?: string;
     /** Kind of machine in its setup ("pump"). */
     machineType?: string;
+    /** How it is watched when not by sensors. */
+    monitoring?: 'route' | 'breakdown';
+    /** Permanent sensors are its chosen method, also while none is set up yet. */
+    sensorsChosen?: boolean;
+    /** Criticality class: A, B or C. */
+    criticality?: string;
     path: {
         entityType: string;
         id: string;
@@ -1238,6 +1248,8 @@ export interface MachineSensor {
 /** A machine whose setup is not finished and that has no health yet: it shows
  *  as "Not configured" and stays out of the fleet figures. */
 export declare const notConfigured: (m: FleetMachine) => boolean;
+/** Watched by inspection rounds or repaired when it fails: it never has a health score. */
+export declare const withoutSensors: (m: FleetMachine) => boolean;
 /** Set up, but no health came in yet. */
 export declare const awaitingData: (m: FleetMachine) => boolean;
 /** Machines the fleet figures count: those that have had data. */
@@ -1250,11 +1262,12 @@ export declare const MIN_RUL_CONFIDENCE = 0.2;
  *  into "critical in 51 d" at 1 % confidence is a guess, not a date. */
 export declare const criticalDays: (m: FleetMachine) => number | null;
 /** How soon a machine needs someone. */
-export type MachineUrgency = 'act' | 'plan' | 'fine' | 'none';
+export type MachineUrgency = 'act' | 'plan' | 'fine' | 'route' | 'breakdown' | 'none';
 export declare const machineUrgencies: MachineUrgency[];
 /** Critical within this many days: act now. */
 export declare const ACT_WITHIN_DAYS = 14;
 /** The one rule behind the plant's counts and the groups of its machine list:
+ *  - route, breakdown: watched by inspection rounds, or not at all, and without an open work order (with one: plan);
  *  - none: standing, no data yet, or its setup is not finished;
  *  - act: highest risk, high risk with the level in zone C or D, or critical
  *    within {@link ACT_WITHIN_DAYS} days;
@@ -1662,6 +1675,7 @@ export declare class ConditionMonitoringApi {
         priority?: WorkOrderPriority;
         team?: string;
         assigneeId?: string;
+        dueTime?: number;
     }): Observable<WorkOrder>;
     workOrderStatus(id: string, status: WorkOrderStatus, note?: string): Observable<WorkOrder>;
     workOrderAssign(id: string, team: string, assigneeId?: string): Observable<WorkOrder>;

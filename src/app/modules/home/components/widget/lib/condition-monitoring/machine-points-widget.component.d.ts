@@ -1,8 +1,9 @@
-import { ChangeDetectorRef, OnInit } from '@angular/core';
+import { ChangeDetectorRef, OnDestroy, OnInit } from '@angular/core';
 import { WidgetComponent } from '@home/components/widget/widget.component';
 import { MachineDiagnosis, MachinePhoto, MeasurementPoint } from './condition-monitoring.models';
 import { DiagnosisWidgetBase } from './score-card-widget.component';
 import { MachineShapeInfo } from './machine-shapes';
+import { MachineInspection } from './inspection.models';
 import { faultyPart, TrainDrawing } from './machine-train';
 import * as i0 from "@angular/core";
 /** A measurement point: one place on the machine with its highest vibration. */
@@ -106,7 +107,7 @@ export declare class PointPhotoComponent {
 /** Measurement points: the machine as a drawing made from its setup, or as one
  *  of its photos, with the latest vibration at every place. A place opens its
  *  bearing. */
-export declare class MachinePointsWidgetComponent extends DiagnosisWidgetBase implements OnInit {
+export declare class MachinePointsWidgetComponent extends DiagnosisWidgetBase implements OnInit, OnDestroy {
     places: PointPlace[];
     placed: PointPlace[];
     unplaced: PointPlace[];
@@ -117,11 +118,15 @@ export declare class MachinePointsWidgetComponent extends DiagnosisWidgetBase im
         [id: string]: [number, number];
     };
     imageLoaded: boolean;
+    /** Shown in place of the drawing while the machine has no sensors. */
+    readonly inspection: import("@angular/core").WritableSignal<MachineInspection>;
+    private inspectionLive;
     private model;
     private readonly permissions;
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     protected scopeName(): string;
     ngOnInit(): void;
+    ngOnDestroy(): void;
     /** Setting the image needs the right to write the machine's attributes. */
     get canSetUp(): boolean;
     openImageSetup(): void;

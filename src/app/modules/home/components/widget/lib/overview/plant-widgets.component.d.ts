@@ -103,16 +103,33 @@ export interface TagPictureCaption {
     title: string;
     text: string;
 }
+export interface TagPictureLine {
+    path: string;
+    color: string;
+    width: number;
+    /** Grey while this key of the device is off: a wire without voltage, a pipe without flow. */
+    of?: string;
+    key?: string;
+}
+/** A breaker or isolator of a single-line diagram: filled when closed, hollow when open, grey without a value. View only. */
+export interface TagPictureSwitch {
+    of: string;
+    /** On while closed. */
+    key: string;
+    kind: 'breaker' | 'isolator';
+    /** Its centre on the sheet. */
+    x: number;
+    y: number;
+    size?: number;
+    color: string;
+}
 export interface TagPictureSettings extends PlantSettings {
     /** Size of the sheet the positions are given on; it is scaled to the card. */
     sheetWidth: number;
     sheetHeight: number;
     /** Pipes, bars and conveyors behind the drawings: SVG paths on the sheet. */
-    lines: {
-        path: string;
-        color: string;
-        width: number;
-    }[];
+    lines: TagPictureLine[];
+    switches?: TagPictureSwitch[];
     parts: TagPicturePart[];
     tags: TagPictureTag[];
     captions: TagPictureCaption[];
@@ -147,6 +164,23 @@ export declare class TagPictureWidgetComponent extends DrawnWidgetBase<TagPictur
         label: string;
         value: string;
         text: string;
+    }[]>;
+    readonly lines: import("@angular/core").Signal<{
+        off: boolean;
+        path: string;
+        color: string;
+        width: number;
+        /** Grey while this key of the device is off: a wire without voltage, a pipe without flow. */
+        of?: string;
+        key?: string;
+    }[]>;
+    readonly switches: import("@angular/core").Signal<{
+        kind: "breaker" | "isolator";
+        half: number;
+        x: number;
+        y: number;
+        color: string;
+        closed: boolean;
     }[]>;
     readonly captions: import("@angular/core").Signal<{
         title: string;
@@ -311,6 +345,9 @@ export interface RecordTableSettings extends PlantSettings {
     search: boolean;
     /** Only the records of the opened batch: the key that carries its number in these records. */
     onlyKey: string;
+    /** Only the newest series of records, oldest first: it begins with the last record that has this value (the first cause of a trip). */
+    sinceKey?: string;
+    sinceValue?: string;
 }
 /** A plain table: values with units, small bars and state pills. */
 export declare class RecordTableWidgetComponent extends PlantWidgetBase<RecordTableSettings> {
@@ -331,6 +368,7 @@ export declare class RecordTableWidgetComponent extends PlantWidgetBase<RecordTa
         }[];
     }[]>;
     private time;
+    private month;
     private date;
     open(entity: OverviewEntity): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<RecordTableWidgetComponent, never>;

@@ -42,6 +42,8 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     ctx: WidgetContext;
     readonly roles: string[];
     readonly foundations: string[];
+    readonly monitorings: string[];
+    readonly criticalityClasses: string[];
     readonly mountings: string[];
     readonly orientations: string[];
     readonly rotorSupports: string[];

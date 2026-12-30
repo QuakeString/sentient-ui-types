@@ -19,6 +19,7 @@ export interface NewWorkOrderDialogData {
     machineId?: string | null;
     title?: string;
     description?: string;
+    dueTime?: number;
 }
 /** Raises a work order. Closes with the new order. */
 export declare class NewWorkOrderDialogComponent extends DialogComponent<NewWorkOrderDialogComponent, WorkOrder> {
@@ -38,6 +39,8 @@ export declare class NewWorkOrderDialogComponent extends DialogComponent<NewWork
     readonly title: import("@angular/core").WritableSignal<string>;
     readonly description: import("@angular/core").WritableSignal<string>;
     readonly priority: import("@angular/core").WritableSignal<WorkOrderPriority>;
+    /** Empty: due as the routing says. */
+    readonly due: import("@angular/core").WritableSignal<number>;
     readonly team: import("@angular/core").WritableSignal<string>;
     readonly assignee: import("@angular/core").WritableSignal<WorkOrderUser>;
     readonly files: import("@angular/core").WritableSignal<File[]>;

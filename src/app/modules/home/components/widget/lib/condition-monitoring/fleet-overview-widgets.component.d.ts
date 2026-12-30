@@ -39,7 +39,7 @@ export declare const fleetOverviewDefaultSettings: FleetOverviewWidgetSettings;
 /** A machine at risk: medium risk or worse, or a score under 60. */
 export declare const atRisk: (m: OverviewMachine) => boolean;
 /** Loads the shared overview of the widget's entity (or the whole tenant). */
-declare abstract class FleetOverviewBase extends CmChartBase implements OnInit, AfterViewInit, OnDestroy {
+export declare abstract class FleetOverviewBase extends CmChartBase implements OnInit, AfterViewInit, OnDestroy {
     settings: FleetOverviewWidgetSettings;
     data: FleetOverview | null;
     loading: boolean;

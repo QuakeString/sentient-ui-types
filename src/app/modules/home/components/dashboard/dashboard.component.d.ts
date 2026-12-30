@@ -139,6 +139,8 @@ export declare class DashboardComponent extends PageComponent implements IDashbo
     breakpointObserverSubscription: Subscription;
     private optionsChangeNotificationsPaused;
     private gridsterResize$;
+    private fitWidthResize$;
+    private fitWidth;
     private shellResizePending;
     private scadaFitResize$;
     private scadaFitTimer;
@@ -221,14 +223,19 @@ export declare class DashboardComponent extends PageComponent implements IDashbo
     private fitContentRaf;
     private fitContentEnd;
     contentHeightChanged(now?: boolean): void;
-    /** Lays the grid out for the measured contents. A row is as high as a column
-     *  is wide, and the page's scroll bar can take width from the columns: then
-     *  the rows of the contents are counted once more with the new height. */
+    /** Lays the grid out for the measured contents. */
     private layoutFitContent;
+    private get fitsContent();
+    private placeFitContentEnd;
     private updateGridOpts;
     private updateColumnOpts;
     private updateEditingOpts;
     private updateDisplayGridOpts;
+    /** Tells the grid what changed. It takes the rows of its items first and works
+     *  out the height of a row after that, so contents that are measured in pixels
+     *  are counted once more when that height changed: the page's scroll bar took
+     *  width from the columns, or a dashboard is back on screen that had no width
+     *  while it was kept in the background. */
     notifyGridsterOptionsChanged(): void;
     notifyWidgetsAdmitted(): void;
     private static readonly CONSOLIDATABLE_FQNS;

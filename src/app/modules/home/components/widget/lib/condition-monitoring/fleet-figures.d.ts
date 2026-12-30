@@ -1,6 +1,6 @@
 import { FleetMachine } from './condition-monitoring.models';
 /** What the fleet cards say about a machine: its risk, or why it has none. */
-export type MachineState = 'r3' | 'r2' | 'r1' | 'r0' | 'NOT_OPERATIONAL' | 'NO_SPECTRUM' | 'NOT_CONFIGURED' | 'none';
+export type MachineState = 'r3' | 'r2' | 'r1' | 'r0' | 'NOT_OPERATIONAL' | 'NO_SPECTRUM' | 'NOT_CONFIGURED' | 'none' | 'ROUTE' | 'BREAKDOWN';
 /** Highest risk first; machines without a diagnosis last. */
 export declare const MACHINE_STATES: MachineState[];
 export declare const toNumber: (v: any) => number | null;

@@ -19,6 +19,8 @@ export interface MachineRow {
     /** Days to the critical limit, when the machine is on its way there. */
     criticalDays: number | null;
     pending: boolean;
+    /** Watched without sensors: it has no level. */
+    plain?: boolean;
     /** Its level is not judged: no vibration limits are set. */
     noLimits: boolean;
     color: string;

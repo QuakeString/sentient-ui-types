@@ -13,6 +13,8 @@ export interface LifeRow {
     rul: KeyRul;
 }
 type State = 'range' | 'far' | 'reached' | 'rising' | 'stable' | 'none';
+/** Certain enough for a date. */
+export declare const dated: (r: LifeRow) => boolean;
 /** When the readings of a machine reach their critical limit: a range with a
  *  probability. Without a date the card is one row that says why. All readings
  *  with their trend are the content of the element. */

@@ -69,6 +69,24 @@ export interface InspectionRoute {
     stops?: RouteStop[];
     canEdit?: boolean;
 }
+/** A check of one machine with its last results, newest first. */
+export interface MachineCheck extends InspectionCheck {
+    results: {
+        text: string;
+        value?: number | null;
+        ts: number;
+        abnormal: boolean;
+        roundId: string;
+    }[];
+    /** Key of the readings in the machine's telemetry; only for a READING. */
+    telemetryKey?: string;
+}
+/** What inspection rounds do on one machine. */
+export interface MachineInspection {
+    routes: (InspectionRoute & {
+        checks: MachineCheck[];
+    })[];
+}
 export interface RouteInput {
     version: number;
     name: string;
@@ -253,6 +271,8 @@ export declare class InspectionApi {
     photo(roundId: string, photoId: string, preview?: boolean): Observable<Blob>;
     deletePhoto(roundId: string, photoId: string): Observable<void>;
     reportPdf(roundId: string): Observable<Blob>;
+    /** The routes a machine is on, with the last two results of each check. */
+    machine(machine: EntityRef): Observable<MachineInspection>;
     summary(area: EntityRef | null): Observable<InspectionSummary>;
     /** The dashboard with the inspection pages of a plant; null when there is
      *  none this user can open. `canCreate`: this user may add it. */

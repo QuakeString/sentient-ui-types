@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, OnDestroy, OnInit } from '@angular/core';
 import { WidgetComponent } from '@home/components/widget/widget.component';
+import { MachineCheck } from './inspection.models';
 import { CmChartBase } from './cm-chart-base';
 import { AcceptedLevel, MeasurementPoint, SuddenChange } from './condition-monitoring.models';
 import * as i0 from "@angular/core";
@@ -47,7 +48,12 @@ export declare class MachineTrendWidgetComponent extends CmChartBase implements 
     error: string;
     /** Measurement points of the machine; -1 = the machine itself. */
     readonly points: import("@angular/core").WritableSignal<MeasurementPoint[]>;
+    /** -2 and below: a reading of the inspection rounds. */
     readonly pointIndex: import("@angular/core").WritableSignal<number>;
+    /** Readings people take on inspection rounds. */
+    readonly inspected: import("@angular/core").WritableSignal<MachineCheck[]>;
+    private inspectionLive;
+    private inspectionTexts;
     readonly reading: import("@angular/core").WritableSignal<string>;
     private readonly keys;
     /** The displacement is judged on some point: it has a trend of its own. */
@@ -90,9 +96,13 @@ export declare class MachineTrendWidgetComponent extends CmChartBase implements 
     constructor(widgetComponent: WidgetComponent, cd: ChangeDetectorRef);
     ngOnInit(): void;
     ngOnDestroy(): void;
+    /** A machine without sensors has no level of its own: its first inspection reading. */
+    private withoutSensors;
     private keyOf;
     /** What is on screen. */
     private get source();
+    /** The inspection reading on screen. */
+    private get check();
     /** A velocity: it has a critical limit. */
     private get limited();
     selectPoint(i: number): void;

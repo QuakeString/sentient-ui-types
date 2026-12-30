@@ -3,6 +3,10 @@
 import { Axis, MeasurementPoint } from './condition-monitoring.models';
 export { MACHINE_TYPES } from './machine-types';
 export declare const MACHINE_ROLES: string[];
+/** How a machine is watched: by sensors, by inspection rounds, or not at all. */
+export declare const MONITORINGS: string[];
+/** What a failure means for the plant. */
+export declare const CRITICALITIES: string[];
 export declare const FOUNDATIONS: string[];
 export declare const MOUNTINGS: string[];
 export declare const ORIENTATIONS: string[];
