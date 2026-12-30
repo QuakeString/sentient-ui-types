@@ -348,6 +348,15 @@ export interface RecordTableSettings extends PlantSettings {
     /** Only the newest series of records, oldest first: it begins with the last record that has this value (the first cause of a trip). */
     sinceKey?: string;
     sinceValue?: string;
+    /** Views of the records to choose from: one line per different text of `value`; empty: the plain list. */
+    groups: {
+        label: string;
+        value: string;
+    }[];
+    /** Columns of such a view: `group`, `count`, the sums of the number keys, and `share` in per cent of the sum of `groupKey`. */
+    groupColumns: RecordColumn[];
+    /** The view is ordered by the sum of this key. */
+    groupKey: string;
 }
 /** A plain table: values with units, small bars and state pills. */
 export declare class RecordTableWidgetComponent extends PlantWidgetBase<RecordTableSettings> {
@@ -356,9 +365,16 @@ export declare class RecordTableWidgetComponent extends PlantWidgetBase<RecordTa
     readonly searchText: import("@angular/core").WritableSignal<string>;
     /** Lines that contain every word of the search text. */
     private readonly found;
+    /** The chosen view, by its number. */
+    readonly groupBy: import("@angular/core").WritableSignal<number>;
+    /** What the records are put together by; empty: the plain list. */
+    readonly group: import("@angular/core").Signal<string>;
+    readonly columns: import("@angular/core").Signal<RecordColumn[]>;
+    /** One line per group with the sums of its records, the largest first. */
+    private readonly grouped;
     readonly rows: import("@angular/core").Signal<{
         entity: any;
-        ts: any;
+        key: any;
         cells: {
             column: RecordColumn;
             tone: OverviewTone;
@@ -445,6 +461,54 @@ export declare class PointGridWidgetComponent extends PlantWidgetBase<PointGridS
     }[]>;
     static ɵfac: i0.ɵɵFactoryDeclaration<PointGridWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<PointGridWidgetComponent, "st-point-grid-widget", never, {}, {}, never, never, false, never>;
+}
+export interface ProfileCardSettings extends PlantSettings {
+    /** `#` counts from 1 at the left side: `moisture_#`. */
+    keyPattern: string;
+    count: number;
+    /** Ends of the scale. */
+    low: number;
+    high: number;
+    target: number;
+    targetKey: string;
+    /** Zones outside these values are amber. */
+    lowLimit: number;
+    highLimit: number;
+    units: string;
+    decimals: number;
+    /** Names of the two sides. */
+    leftText: string;
+    rightText: string;
+    facts: {
+        label: string;
+        value: string;
+        units: string;
+        rules: OverviewRule[];
+    }[];
+}
+/** A value zone by zone across a web or strip, up and down from its target: moisture and weight of paper, thickness of a film or sheet. */
+export declare class ProfileCardWidgetComponent extends PlantWidgetBase<ProfileCardSettings> {
+    protected defaults(): ProfileCardSettings;
+    readonly facts: import("@angular/core").Signal<{
+        label: string;
+        value: string;
+        units: string;
+        tone: OverviewTone;
+    }[]>;
+    readonly target: import("@angular/core").Signal<number>;
+    readonly targetAt: import("@angular/core").Signal<number>;
+    readonly limits: import("@angular/core").Signal<number[]>;
+    readonly ticks: import("@angular/core").Signal<string[]>;
+    readonly zones: import("@angular/core").Signal<{
+        over: boolean;
+        bottom: number;
+        height: number;
+        edge: number;
+        text: string;
+    }[]>;
+    private at;
+    static ɵfac: i0.ɵɵFactoryDeclaration<ProfileCardWidgetComponent, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ProfileCardWidgetComponent, "st-profile-card-widget", never, {}, {}, never, never, false, never>;
 }
 export interface ColumnCardSettings extends PlantSettings {
     key: string;

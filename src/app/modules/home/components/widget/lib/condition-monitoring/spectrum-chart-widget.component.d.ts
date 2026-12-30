@@ -181,6 +181,10 @@ export declare class SpectrumChartWidgetComponent implements OnInit, AfterViewIn
     private startBeside;
     /** Markers and evidence of the selected point. */
     private applyPointResult;
+    private spectrumAsked;
+    private setMarkers;
+    /** An older recording shows its lines where they were at the speed of then. */
+    private markersOf;
     private loadSpectrum;
     private loadBaseline;
     /** Timeline dots coloured by ISO zone or by machine state (running / standing). */

@@ -94,6 +94,24 @@ export interface Shaft {
     ratio: number;
     vanes?: number;
 }
+/** The web a roll carries (paper, film, textile, strip) and what touches the roll. */
+export interface RollWeb {
+    diameterMm?: number;
+    /** Usual speed of the web, m/min. */
+    speed?: number;
+    /** Telemetry key with its measured speed, m/min, on the roll or on what it is part of. */
+    speedKey?: string;
+    loops?: {
+        name?: string;
+        lengthM?: number;
+    }[];
+    nips?: {
+        name?: string;
+        diameterMm?: number;
+    }[];
+}
+/** Turns per minute of a roll at a speed of the web (m/min). */
+export declare const rollRpm: (diameterMm: number, speed: number) => number | null;
 export interface Belt {
     driverPulleyMm: number;
     drivenPulleyMm: number;
@@ -364,6 +382,7 @@ export interface MachineModel {
     /** Other counted parts (blades, lobes, screws, pistons, sprocket teeth, coupling bolts or jaws). */
     passElements?: PassElement[];
     belt?: Belt;
+    web?: RollWeb;
     shaftHarmonics?: number;
     /** Further shafts of the machine train, each with its speed ratio. */
     shafts?: Shaft[];
@@ -458,7 +477,7 @@ export interface BearingLibraryPage {
         catalogue: number;
     };
 }
-export type MarkerFamily = 'shaft' | 'bearing' | 'gear' | 'vane' | 'belt' | 'electrical';
+export type MarkerFamily = 'shaft' | 'bearing' | 'gear' | 'vane' | 'belt' | 'web' | 'electrical';
 export interface FrequencyMarker {
     id: string;
     family: MarkerFamily;
@@ -1140,6 +1159,8 @@ export interface FleetMachine {
     monitoring?: 'route' | 'breakdown';
     /** Permanent sensors are its chosen method, also while none is set up yet. */
     sensorsChosen?: boolean;
+    /** The web a roll carries, from its setup. */
+    web?: RollWeb;
     /** Criticality class: A, B or C. */
     criticality?: string;
     path: {
@@ -1573,6 +1594,8 @@ export declare class ConditionMonitoringApi {
     frequencies(model: MachineModel): Observable<KinematicsResult>;
     sensorHealth(deviceId: string): Observable<SensorHealth | null>;
     diagnosis(entityId: EntityId): Observable<MachineDiagnosis>;
+    /** The frequency lines of a measurement point with the speed at the time of a recording. */
+    markersAt(entityId: EntityId, point: number, ts: number): Observable<FrequencyMarker[]>;
     /** The same, shared by the cards of one page: they ask once, not once each. */
     diagnosisShared(entityId: EntityId, maxAgeMs?: number): Observable<MachineDiagnosis>;
     suggestLimits(entityId: EntityId, keys: string[], zonePreset?: string, days?: number, zoneLimits?: number[]): Observable<LimitSuggestionResponse>;

@@ -262,6 +262,10 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     /** Another type: a design it does not have goes, and the class follows where
      *  the ISO limits do not cover the new one, or did not cover the old one. */
     setType(type: string, subtype?: string): void;
+    /** Turns per minute of the roll at the usual speed of the web. */
+    get webRpm(): number | null;
+    /** What is filled in about the web; nothing when the roll has no diameter. */
+    private webOf;
     /** The class has no limits of its own: the setup asks for them. */
     ownLimits(preset: string): boolean;
     setZoneLimits(limits: ZoneLimits): void;
@@ -278,6 +282,19 @@ export declare class MachineSetupWidgetComponent implements OnInit, OnDestroy {
     removeBearing(i: number): void;
     addGear(g?: any): void;
     removeGear(i: number): void;
+    get loops(): FormArray;
+    get nips(): FormArray;
+    /** A roll that can carry a web; also another type that has one stored. */
+    get webRoll(): boolean;
+    addLoop(l?: {
+        name?: string;
+        lengthM?: number;
+    }): void;
+    addNip(n?: {
+        name?: string;
+        diameterMm?: number;
+    }): void;
+    removeRow(rows: FormArray, i: number): void;
     addPoint(p?: Partial<MeasurementPoint>): void;
     addFeature(f?: Partial<CustomFeature>): void;
     get passElements(): FormArray;
