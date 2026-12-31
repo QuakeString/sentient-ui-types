@@ -21,6 +21,8 @@ export declare class SolutionService {
      */
     getTemplatesCached(): Observable<SolutionTemplateSummary[]>;
     getTemplate(id: string, config?: RequestConfig): Observable<any>;
+    /** Deletes a template or a single item the tenant added; the ones that come with SENTIENT are refused. */
+    deleteTemplate(id: string, config?: RequestConfig): Observable<void>;
     /** `matching`: for a template made from a running server, what each of its items becomes here. */
     createDraft(name: string, templateId: string, parameters: any, matching?: SolutionMatching, config?: RequestConfig): Observable<SolutionDraft>;
     /** Everything the tenant has and how it hangs together. */
@@ -131,7 +133,11 @@ export declare class SolutionService {
     private fileOptions;
     private file;
     preflightPackage(file: Blob, password: string | null, config?: RequestConfig): Observable<PackagePreflight>;
-    importPackage(file: Blob, password: string | null, acceptUnsigned: boolean, replace: boolean, config?: RequestConfig): Observable<any>;
+    /**
+     * `installOnly`: the answer's template is not added to the templates. It is
+     * there to be installed; the caller deletes it afterwards.
+     */
+    importPackage(file: Blob, password: string | null, acceptUnsigned: boolean, replace: boolean, installOnly?: boolean, config?: RequestConfig): Observable<any>;
     static ɵfac: i0.ɵɵFactoryDeclaration<SolutionService, never>;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
