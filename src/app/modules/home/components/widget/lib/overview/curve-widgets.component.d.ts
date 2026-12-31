@@ -15,6 +15,8 @@ export interface StepSequenceSettings {
         standard: number;
         key: string;
     }[];
+    /** Unit of the times on the card; the values stay in seconds. */
+    timeUnit: 's' | 'min';
     label: string;
     standardLabel: string;
     note: OverviewRule[];
@@ -28,6 +30,7 @@ export declare class StepSequenceWidgetComponent extends DrawnWidgetBase<StepSeq
         w: number;
         h: number;
         bar: number;
+        unit: string;
         marks: {
             x: number;
             text: string;

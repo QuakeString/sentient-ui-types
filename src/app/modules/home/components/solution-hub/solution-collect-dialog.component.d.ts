@@ -19,6 +19,7 @@ export declare class SolutionCollectDialogComponent extends DialogComponent<Solu
     readonly data: SolutionCollectDialogData;
     private readonly solutionService;
     private readonly translate;
+    private readonly dialog;
     private readonly destroyRef;
     readonly name: import("@angular/core").WritableSignal<string>;
     readonly category: import("@angular/core").WritableSignal<string>;

@@ -22,6 +22,8 @@ export interface SolutionParameter {
 /** Where an imported template came from. */
 export interface SolutionPackageOrigin {
     verified: boolean;
+    /** Signed by INVENIA SYSTEMS. */
+    official?: boolean;
     signer?: string;
     importedAt?: number;
     createdWith?: string;
@@ -277,10 +279,16 @@ export interface PackagePreflight {
         };
     };
     signature?: {
-        status: 'VERIFIED' | 'UNSIGNED' | 'UNKNOWN_KEY' | 'INVALID';
+        status: 'OFFICIAL' | 'VERIFIED' | 'UNSIGNED' | 'UNKNOWN_KEY' | 'INVALID';
         keyId?: string;
         reason?: string;
+        /** What the license server says of an official package. */
+        licenseServer?: 'CONFIRMED' | 'REVOKED' | 'UNKNOWN' | 'UNREACHABLE';
     };
+    /** The package needs its password first; nothing else is in the report then. */
+    encrypted?: boolean;
+    wrongPassword?: boolean;
+    codeCheck?: PackageCodeCheck;
     server?: string;
     dependencies?: PackageDependency[];
     existing?: {
@@ -296,6 +304,46 @@ export interface PackagePreflight {
     canImport: boolean;
     blockers: string[];
     warnings: string[];
+}
+export type PackageCodeSeverity = 'HIGH' | 'REVIEW' | 'PASSED';
+/** Something in a package's code to look at before it is signed or imported. */
+export interface PackageCodeFinding {
+    severity: PackageCodeSeverity;
+    code: string;
+    /** The address or the name it is about. */
+    detail: string;
+    path: string;
+    sample: string;
+}
+/** A widget, dashboard, rule chain, … of a package that has code or sends data out. */
+export interface PackageCodeItem {
+    section: string;
+    name: string;
+    severity: PackageCodeSeverity;
+    findings: PackageCodeFinding[];
+    code: {
+        path: string;
+        text: string;
+    }[];
+}
+export interface PackageCodeCheck {
+    items: PackageCodeItem[];
+    high: number;
+    review: number;
+}
+/** A package made on the server, waiting there to be checked and exported. */
+export interface PreparedPackage {
+    jobId: string;
+    name: string;
+    version: string;
+    creates?: {
+        [section: string]: number;
+    };
+}
+export interface PackageExportOptions {
+    official: boolean;
+    reviewed?: boolean;
+    password?: string;
 }
 /** What a package is made from: a template, or an installed solution. */
 export interface PackageSource {

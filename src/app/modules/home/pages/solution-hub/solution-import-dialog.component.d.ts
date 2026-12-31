@@ -25,10 +25,15 @@ export declare class SolutionImportDialogComponent extends DialogComponent<Solut
     report: PackagePreflight;
     trust: boolean;
     replace: boolean;
+    password: string;
+    /** The code check opens by itself when it found something serious. */
+    codeOpen: boolean;
     constructor(store: Store<AppState>, router: Router, dialogRef: MatDialogRef<SolutionImportDialogComponent>, translate: TranslateService, solutionService: SolutionService);
     fileChosen(file: File): void;
     check(): void;
     get verified(): boolean;
+    get official(): boolean;
+    get revoked(): boolean;
     get hasConflicts(): boolean;
     get canImport(): boolean;
     get creates(): string;

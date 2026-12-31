@@ -37,6 +37,8 @@ export declare class SolutionItemInstallDialogComponent extends DialogComponent<
         type: EntityType;
         label: string;
     }[];
+    /** The second field is named after the chosen type. */
+    get targetLabel(): string;
     constructor(store: Store<AppState>, router: Router, dialogRef: MatDialogRef<SolutionItemInstallDialogComponent, SolutionItemInstalled>, data: SolutionItemInstallDialogData, solutionService: SolutionService);
     /** The item's kind (an ALARM calculated field is an alarm rule). */
     get kind(): import("@shared/models/solution.models").SolutionHubKind;

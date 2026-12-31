@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { RequestConfig } from '@core/http/http-utils';
-import { CollectRequest, InstalledSolution, PackagePreflight, PackageSource, RelatedItems, SolutionAdded, SolutionDraft, SolutionDraftInfo, SolutionItemSummary, SolutionItemType, SolutionJob, SolutionMatching, SolutionMatchRow, SolutionPreview, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
+import { CollectRequest, InstalledSolution, PackageCodeCheck, PackageExportOptions, PackagePreflight, PreparedPackage, PackageSource, RelatedItems, SolutionAdded, SolutionDraft, SolutionDraftInfo, SolutionItemSummary, SolutionItemType, SolutionJob, SolutionMatching, SolutionMatchRow, SolutionPreview, SolutionTemplateSummary, SolutionValidation } from '@shared/models/solution.models';
 import * as i0 from "@angular/core";
 /** The Solution hub (`/api/solution…`): templates, drafts, installs, packages. */
 export declare class SolutionService {
@@ -32,11 +32,6 @@ export declare class SolutionService {
     /** Makes a package of a selection of the tenant's items, without saving a template, in the background. */
     collectPackage(request: CollectRequest, config?: RequestConfig): Observable<{
         jobId: string;
-    }>;
-    /** The package file that job made, once. */
-    collectedPackage(jobId: string, config?: RequestConfig): Observable<{
-        blob: Blob;
-        fileName: string;
     }>;
     /** What each item of a template made from a running server becomes on this one. */
     matchTemplate(id: string, request: {
@@ -120,16 +115,23 @@ export declare class SolutionService {
     addedSince(name: string, config?: RequestConfig): Observable<SolutionAdded>;
     uninstall(name: string, keep?: string[], config?: RequestConfig): Observable<any>;
     emulator(name: string, action: 'START' | 'STOP', config?: RequestConfig): Observable<any>;
-    /** The package file of a template or an installed solution. */
-    exportPackage(source: PackageSource, config?: RequestConfig): Observable<{
+    /** Whether this server may sign official packages. */
+    getPackageSigning(config?: RequestConfig): Observable<{
+        official: boolean;
+    }>;
+    /** Makes the package of a template or an installed solution; it waits on the server to be exported. */
+    preparePackage(source: PackageSource, config?: RequestConfig): Observable<PreparedPackage>;
+    /** The code in a prepared (or collected) package, with what to review. */
+    checkPreparedPackage(jobId: string, config?: RequestConfig): Observable<PackageCodeCheck>;
+    /** The prepared (or collected) package file, signed and encrypted as asked. */
+    exportPreparedPackage(jobId: string, options: PackageExportOptions, config?: RequestConfig): Observable<{
         blob: Blob;
         fileName: string;
     }>;
-    private download;
     private fileOptions;
     private file;
-    preflightPackage(file: Blob, config?: RequestConfig): Observable<PackagePreflight>;
-    importPackage(file: Blob, acceptUnsigned: boolean, replace: boolean, config?: RequestConfig): Observable<any>;
+    preflightPackage(file: Blob, password: string | null, config?: RequestConfig): Observable<PackagePreflight>;
+    importPackage(file: Blob, password: string | null, acceptUnsigned: boolean, replace: boolean, config?: RequestConfig): Observable<any>;
     static ɵfac: i0.ɵɵFactoryDeclaration<SolutionService, never>;
     static ɵprov: i0.ɵɵInjectableDeclaration<any>;
 }
