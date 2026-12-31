@@ -23,6 +23,9 @@ export declare class SolutionHubWidgetComponent extends PageComponent implements
     rows: number;
     cardsRow: ElementRef<HTMLElement>;
     private resize$;
+    private readonly theme;
+    /** The pictures follow the theme. */
+    private readonly dark;
     constructor(solutionService: SolutionService, cd: ChangeDetectorRef);
     ngOnInit(): void;
     ngAfterViewInit(): void;

@@ -93,7 +93,7 @@ export declare function screenshotUrl(s: SolutionScreenshot, dark?: boolean): st
 /** The picture on a template's card: its close view, else the page's preview. */
 export declare function screenshotCoverUrl(s: SolutionScreenshot, dark?: boolean): string;
 /** A screenshot's preview (at most 400 px; for cards and covers, not the slideshow). */
-export declare function screenshotPreviewUrl(s: SolutionScreenshot): string;
+export declare function screenshotPreviewUrl(s: SolutionScreenshot, dark?: boolean): string;
 /** A mark on a draft item the assistant (or the user) changed. */
 export interface SolutionDraftChange {
     section: string;
