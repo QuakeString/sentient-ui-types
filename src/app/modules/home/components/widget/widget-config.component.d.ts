@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, DestroyRef, OnDestroy, OnInit, ViewContainerRef } from '@angular/core';
+import { ChangeDetectorRef, DestroyRef, EventEmitter, OnDestroy, OnInit, ViewContainerRef } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -49,6 +49,8 @@ export declare class WidgetConfigComponent extends PageComponent implements OnIn
     showLayoutConfig: boolean;
     isDefaultBreakpoint: boolean;
     disabled: boolean;
+    /** An entity alias or filter of the dashboard was added or changed here: a change of the dashboard, not of the widget. */
+    dashboardConfigChanged: EventEmitter<void>;
     widgetConfigMode: WidgetConfigMode;
     widgetType: widgetType;
     widgetConfigCallbacks: WidgetConfigCallbacks;
@@ -142,5 +144,5 @@ export declare class WidgetConfigComponent extends PageComponent implements OnIn
     validate(c: UntypedFormControl): Observable<ValidationErrors | null>;
     private doValidate;
     static ɵfac: i0.ɵɵFactoryDeclaration<WidgetConfigComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<WidgetConfigComponent, "tb-widget-config", never, { "forceExpandDatasources": { "alias": "forceExpandDatasources"; "required": false; }; "aliasController": { "alias": "aliasController"; "required": false; }; "dashboard": { "alias": "dashboard"; "required": false; }; "widget": { "alias": "widget"; "required": false; }; "functionsOnly": { "alias": "functionsOnly"; "required": false; }; "hideHeader": { "alias": "hideHeader"; "required": false; }; "hideToggleHeader": { "alias": "hideToggleHeader"; "required": false; }; "isAdd": { "alias": "isAdd"; "required": false; }; "showLayoutConfig": { "alias": "showLayoutConfig"; "required": false; }; "isDefaultBreakpoint": { "alias": "isDefaultBreakpoint"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; }, {}, never, [".tb-widget-config-header-prefix", ".tb-widget-config-header-suffix"], false, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<WidgetConfigComponent, "tb-widget-config", never, { "forceExpandDatasources": { "alias": "forceExpandDatasources"; "required": false; }; "aliasController": { "alias": "aliasController"; "required": false; }; "dashboard": { "alias": "dashboard"; "required": false; }; "widget": { "alias": "widget"; "required": false; }; "functionsOnly": { "alias": "functionsOnly"; "required": false; }; "hideHeader": { "alias": "hideHeader"; "required": false; }; "hideToggleHeader": { "alias": "hideToggleHeader"; "required": false; }; "isAdd": { "alias": "isAdd"; "required": false; }; "showLayoutConfig": { "alias": "showLayoutConfig"; "required": false; }; "isDefaultBreakpoint": { "alias": "isDefaultBreakpoint"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; }, { "dashboardConfigChanged": "dashboardConfigChanged"; }, never, [".tb-widget-config-header-prefix", ".tb-widget-config-header-suffix"], false, never>;
 }

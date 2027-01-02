@@ -337,6 +337,7 @@ export declare class DashboardPageComponent extends PageComponent implements IDa
         [key: string]: string;
     };
     onDashboardTitleChanged(): void;
+    onDashboardConfigChanged(): void;
     onEditTimewindowChanged(): void;
     private isDefaultBlackTitleColor;
     displayExport(): boolean;

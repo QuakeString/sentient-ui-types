@@ -24,10 +24,13 @@ export declare class ImageService {
     updateImagePublicStatus(imageInfo: ImageResourceInfo, isPublic: boolean, config?: RequestConfig): Observable<ImageResourceInfo>;
     getImages(pageLink: PageLink, includeSystemImages?: boolean, imageSubType?: ResourceSubType, config?: RequestConfig): Observable<PageData<ImageResourceInfo>>;
     getImageInfo(type: ImageResourceType, key: string, config?: RequestConfig): Observable<ImageResourceInfo>;
-    getImageDataUrl(imageUrl: string, preview?: boolean, asString?: boolean, emptyUrl?: string): Observable<SafeUrl | string>;
+    getImageDataUrl(imageUrl: string, preview?: boolean, asString?: boolean, emptyUrl?: string, still?: boolean): Observable<SafeUrl | string>;
     private loadImageDataUrl;
     getImageString(imageUrl: string): Observable<string>;
-    resolveImageUrl(imageUrl: string, preview?: boolean, asString?: boolean, emptyUrl?: string): Observable<SafeUrl | string>;
+    /**
+     * @param still show an animated picture (SVG, GIF) as one frame; previews always are
+     */
+    resolveImageUrl(imageUrl: string, preview?: boolean, asString?: boolean, emptyUrl?: string, still?: boolean): Observable<SafeUrl | string>;
     downloadImage(type: ImageResourceType, key: string): Observable<any>;
     deleteImage(type: ImageResourceType, key: string, force?: boolean, config?: RequestConfig): Observable<Object>;
     exportImage(type: ImageResourceType, key: string, config?: RequestConfig): Observable<ImageExportData>;
