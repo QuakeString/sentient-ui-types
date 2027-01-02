@@ -92,6 +92,7 @@ export declare const HelpLinks: {
         ruleNodeDeviceState: string;
         ruleNodeMessageCount: string;
         ruleNodeMsgDelay: string;
+        ruleNodeCameraClip: string;
         ruleNodeMsgGenerator: string;
         ruleNodeGpsGeofencingEvents: string;
         ruleNodeLog: string;

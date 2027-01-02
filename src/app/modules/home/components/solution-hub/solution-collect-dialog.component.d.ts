@@ -1,6 +1,6 @@
 import { OnInit } from '@angular/core';
 import { DialogComponent } from '@shared/components/dialog.component';
-import { RelatedItem } from '@shared/models/solution.models';
+import { RelatedItem, SolutionChangeKind, SolutionDetail, SolutionRelease, SolutionTemplateSummary } from '@shared/models/solution.models';
 import { Neighbour, RelatedGraph } from './related-items';
 import * as i0 from "@angular/core";
 export interface SolutionCollectDialogData {
@@ -9,6 +9,8 @@ export interface SolutionCollectDialogData {
     /** The template's name to begin with. */
     name?: string;
 }
+/** The sections of titles with a text, in the description of a template. */
+type DetailList = 'highlights' | 'features' | 'applications' | 'connections';
 /**
  * Create template: any items of this tenant, with what is related to them,
  * as a template here or as a package for another server. The left side shows
@@ -43,8 +45,38 @@ export declare class SolutionCollectDialogComponent extends DialogComponent<Solu
     readonly error: import("@angular/core").WritableSignal<string>;
     readonly exported: import("@angular/core").WritableSignal<string>;
     readonly full: import("@angular/core").WritableSignal<boolean>;
-    /** Names of the tenant's own templates: saving under one of them replaces it. */
+    /** The tenant's own templates: saving under the name of one of them replaces it. */
     private readonly ownTemplates;
+    readonly describing: import("@angular/core").WritableSignal<DetailList | "overview" | "changelog">;
+    readonly detailTabs: {
+        id: 'overview' | DetailList | 'changelog';
+        label: string;
+    }[];
+    readonly addLabels: {
+        [list in DetailList]: string;
+    };
+    readonly changeKinds: SolutionChangeKind[];
+    readonly summary: import("@angular/core").WritableSignal<string>;
+    readonly overview: import("@angular/core").WritableSignal<string>;
+    readonly details: import("@angular/core").WritableSignal<{
+        connections: SolutionDetail[];
+        highlights: SolutionDetail[];
+        features: SolutionDetail[];
+        applications: SolutionDetail[];
+    }>;
+    readonly changes: import("@angular/core").WritableSignal<{
+        fixed: string;
+        added: string;
+        changed: string;
+    }>;
+    /** The changelog of the template that is replaced. */
+    readonly earlier: import("@angular/core").WritableSignal<SolutionRelease[]>;
+    readonly earlierOpen: import("@angular/core").WritableSignal<boolean>;
+    /** Parts of the replaced template's description without a field here. */
+    private kept;
+    /** Something of the description was typed: it is not filled from the replaced template any more. */
+    private described;
+    private versionTyped;
     readonly tab: import("@angular/core").WritableSignal<"related" | "all">;
     readonly type: import("@angular/core").WritableSignal<string>;
     readonly text: import("@angular/core").WritableSignal<string>;
@@ -64,7 +96,7 @@ export declare class SolutionCollectDialogComponent extends DialogComponent<Solu
     /** Calculated fields, alarm rules and pipelines defined on what is selected, and what those need. */
     readonly left: import("@angular/core").Signal<number[]>;
     readonly leftDefined: import("@angular/core").Signal<number>;
-    readonly replaces: import("@angular/core").Signal<boolean>;
+    readonly replaces: import("@angular/core").Signal<SolutionTemplateSummary>;
     private readonly hits;
     private readonly start;
     private readonly branches;
@@ -79,6 +111,17 @@ export declare class SolutionCollectDialogComponent extends DialogComponent<Solu
     item(i: number): RelatedItem;
     icon(i: number): string;
     typeLabel(type: string): string;
+    setName(name: string): void;
+    setVersion(version: string): void;
+    setSummary(text: string): void;
+    setOverview(text: string): void;
+    setDetail(list: DetailList, index: number, field: 'title' | 'text', value: string): void;
+    addDetail(list: DetailList): void;
+    removeDetail(list: DetailList, index: number): void;
+    setChanges(kind: SolutionChangeKind, text: string): void;
+    /** A new version of an own template starts from its description, and goes on with its changelog. */
+    private fillFromReplaced;
+    private description;
     /** What stands under an item: all it is directly related to, except the items above it. */
     children(item: number, path: string): Neighbour[];
     isOpen(path: string): boolean;
@@ -110,3 +153,4 @@ export declare class SolutionCollectDialogComponent extends DialogComponent<Solu
     static ɵfac: i0.ɵɵFactoryDeclaration<SolutionCollectDialogComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<SolutionCollectDialogComponent, "st-solution-collect-dialog", never, {}, {}, never, never, false, never>;
 }
+export {};

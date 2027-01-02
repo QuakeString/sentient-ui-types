@@ -13,6 +13,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AlarmCommentComponent } from '@home/components/alarm/alarm-comment.component';
 import { MillisecondsToTimeStringPipe } from '@shared/pipe/milliseconds-to-time-string.pipe';
 import { UtilsService } from '@core/services/utils.service';
+import { CameraClip } from '@shared/models/camera.models';
 import * as i0 from "@angular/core";
 export interface AlarmDetailsDialogData {
     alarmId?: string;
@@ -56,6 +57,8 @@ export declare class AlarmDetailsDialogComponent extends DialogComponent<AlarmDe
     loadAlarmFields(alarm: AlarmInfo): void;
     private readDetails;
     private detailsValueText;
+    /** A camera clip of this alarm opens on the Clips page. */
+    openClip(clip: CameraClip): void;
     openDashboard(dashboardId: string): void;
     ngOnInit(): void;
     close(): void;

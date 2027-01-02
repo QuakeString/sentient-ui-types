@@ -54,6 +54,8 @@ export interface PageSection {
     host: MenuId;
     icon: string;
     keywords: string;
+    /** A page of its own under the host page (opened instead of scrolling the host). */
+    path?: string;
 }
 export declare const pageSections: PageSection[];
 /**

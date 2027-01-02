@@ -41,6 +41,8 @@ export interface SolutionTemplateSummary {
     icon?: string;
     author?: string;
     version?: string;
+    /** Day of that version (YYYY-MM-DD). */
+    versionDate?: string;
     createdWith?: string;
     /** Ships with SENTIENT (system resource). */
     system: boolean;
@@ -64,21 +66,73 @@ export interface SolutionScreenshot {
     coverDark?: string;
     caption?: string;
 }
+/** A title with its text in a template's description. */
+export interface SolutionDetail {
+    title: string;
+    text?: string;
+    icon?: string;
+    link?: string;
+    linkText?: string;
+}
+/** A key the devices of a solution send. */
+export interface SolutionDataKey {
+    profile?: string;
+    key: string;
+    unit?: string;
+    text?: string;
+    required?: boolean;
+}
+/** The sections of a template's description; every one is optional. */
+export interface SolutionDetails {
+    overview?: string[];
+    highlights?: SolutionDetail[];
+    features?: SolutionDetail[];
+    applications?: SolutionDetail[];
+    connections?: SolutionDetail[];
+    notifications?: string;
+    emulator?: string;
+    /** Texts for the pages, alarms and keys; the server puts them into {@link SolutionHighlights}. */
+    pages?: any[];
+    alarms?: any[];
+    dataKeys?: SolutionDataKey[];
+}
+export type SolutionChangeKind = 'added' | 'changed' | 'fixed';
+export declare const solutionChangeKinds: SolutionChangeKind[];
+/** What changed in one version of a template. */
+export interface SolutionRelease {
+    version: string;
+    /** YYYY-MM-DD */
+    date?: string;
+    /** The SENTIENT release it came with. */
+    release?: string;
+    added?: string[];
+    changed?: string[];
+    fixed?: string[];
+}
 /** What a template gives, for its details dialog (with its default parameters). */
 export interface SolutionHighlights {
+    /** `texts` says what each of the `pages` shows. */
     dashboards: {
         title: string;
         pages: string[];
+        texts?: string[];
     }[];
     alarms: {
         name: string;
         severities: string[];
+        conditions?: {
+            severity: string;
+            text: string;
+        }[];
     }[];
+    dataKeys?: SolutionDataKey[];
     calculations: string[];
     deviceTypes: string[];
     notifications: string[];
     emulator: boolean;
 }
+/** "1.2.0" > "1.10.0"? Compared part by part as numbers. */
+export declare function newerVersion(a: string, b: string): boolean;
 /** Dashboards built from a blueprint before it is installed, with simulated values. */
 export interface SolutionPreview {
     dashboards: {
@@ -171,7 +225,10 @@ export interface RelatedItems {
 export interface CollectRequest {
     name: string;
     category?: string;
+    summary?: string;
     description?: string;
+    details?: SolutionDetails;
+    changelog?: SolutionRelease[];
     version?: string;
     items: string[];
     /** `historyDays`: past telemetry of that many days, 0 for all there is, left out for none. */

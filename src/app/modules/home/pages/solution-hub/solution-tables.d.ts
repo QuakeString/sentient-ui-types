@@ -45,7 +45,7 @@ export declare class InstalledSolutionsTableConfig extends SolutionTableConfig<I
     protected load(): Observable<SolutionRow<InstalledSolution>[]>;
     /** The template's current version when it is newer than the one installed. */
     private latestVersion;
-    /** A draft of the template's current version with the same parameters, opened in the creator to review and apply. */
+    /** The changes since the installed version, then a draft of the template's current version with the same parameters, opened in the creator to review and apply. */
     private update;
     protected matches(row: SolutionRow<InstalledSolution>, text: string): boolean;
     private openDashboard;

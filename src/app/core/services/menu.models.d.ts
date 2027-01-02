@@ -75,6 +75,7 @@ export declare enum MenuId {
     assets = "assets",
     entity_views = "entity_views",
     gateways = "gateways",
+    cameras = "cameras",
     profiles = "profiles",
     device_profiles = "device_profiles",
     asset_profiles = "asset_profiles",
