@@ -1,5 +1,6 @@
 import { CustomTranslatePipe } from '@shared/pipe/custom-translate.pipe';
 import { TbEditorCompletion, TbEditorCompletions } from '@shared/models/ace/completion.models';
+import { ResourceSubType } from '@shared/models/resource.models';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 export declare enum FormPropertyType {
     text = "text",
@@ -54,6 +55,9 @@ export interface FormPropertyBase {
 export interface FormTextareaProperty extends FormPropertyBase {
     rows?: number;
 }
+export interface FormImageProperty extends FormPropertyBase {
+    imageSubType?: ResourceSubType;
+}
 export interface FormNumberProperty extends FormPropertyBase {
     min?: number;
     max?: number;
@@ -100,7 +104,7 @@ export interface FormHtmlSection extends FormPropertyBase {
 export interface FormUnitProperty extends FormPropertyBase {
     supportsUnitConversion?: boolean;
 }
-export type FormProperty = FormPropertyBase & FormTextareaProperty & FormNumberProperty & FormSelectProperty & FormRadiosProperty & FormDateTimeProperty & FormJavascriptProperty & FormMarkdownProperty & FormFieldSetProperty & FormArrayProperty & FormHtmlSection & FormUnitProperty;
+export type FormProperty = FormPropertyBase & FormTextareaProperty & FormNumberProperty & FormSelectProperty & FormRadiosProperty & FormDateTimeProperty & FormJavascriptProperty & FormMarkdownProperty & FormFieldSetProperty & FormArrayProperty & FormHtmlSection & FormUnitProperty & FormImageProperty;
 export declare const cleanupFormProperties: (properties: FormProperty[]) => FormProperty[];
 export declare const cleanupFormProperty: (property: FormProperty) => FormProperty;
 export declare enum FormPropertyContainerType {

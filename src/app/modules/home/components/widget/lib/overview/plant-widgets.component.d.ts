@@ -383,9 +383,6 @@ export declare class RecordTableWidgetComponent extends PlantWidgetBase<RecordTa
             color: string;
         }[];
     }[]>;
-    private time;
-    private month;
-    private date;
     open(entity: OverviewEntity): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<RecordTableWidgetComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<RecordTableWidgetComponent, "st-record-table-widget", never, {}, {}, never, never, false, never>;

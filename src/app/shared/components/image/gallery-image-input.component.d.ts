@@ -3,7 +3,7 @@ import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { ControlValueAccessor, FormControl } from '@angular/forms';
-import { ImageResourceInfo } from '@shared/models/resource.models';
+import { ImageResourceInfo, ResourceSubType } from '@shared/models/resource.models';
 import { ImageService } from '@core/http/image.service';
 import { MatDialog } from '@angular/material/dialog';
 import * as i0 from "@angular/core";
@@ -22,6 +22,8 @@ export declare class GalleryImageInputComponent extends PageComponent implements
     label: string;
     required: boolean;
     disabled: boolean;
+    /** What the gallery offers: images, or SCADA symbols. */
+    imageSubType: ResourceSubType;
     imageUrl: string;
     imageResource: ImageResourceInfo;
     loadingImageResource: boolean;
@@ -43,5 +45,5 @@ export declare class GalleryImageInputComponent extends PageComponent implements
     setLink($event: Event): void;
     openGallery($event: Event): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<GalleryImageInputComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<GalleryImageInputComponent, "tb-gallery-image-input", never, { "label": { "alias": "label"; "required": false; }; "required": { "alias": "required"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; }, {}, never, never, false, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<GalleryImageInputComponent, "tb-gallery-image-input", never, { "label": { "alias": "label"; "required": false; }; "required": { "alias": "required"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "imageSubType": { "alias": "imageSubType"; "required": false; }; }, {}, never, never, false, never>;
 }
